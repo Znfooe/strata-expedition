@@ -135,5 +135,15 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   await get('explore').onclick()
   await settled()
   expect(get('number').textContent).toBe('02')
+  // Two back/forward intents in the same shutter. The older animation
+  // must not replace the address of the newer history entry.
+  for (const path of ['#/receiver','#/atlas']) {
+    history.replaceState(null,'',path)
+    window.dispatchEvent(new Event('popstate'))
+  }
+  await settled()
+  await settled()
+  expect(location.hash).toBe('#/atlas')
+  expect(document.querySelector('.routes [aria-current]').dataset.to).toBe('atlas')
   vi.unstubAllGlobals()
 })

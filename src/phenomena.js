@@ -265,9 +265,18 @@ function culture(c,{w,h,x,y,k,t}) {
   circle(c,0,0,R,gradient(pool,'#193614','#06190b','#08200b','#0d350f'))
   c.clip()
   c.globalCompositeOperation='screen'
-  for(let i=0;i<580;i++) {
-    const r=rand()*R,a=rand()*tau+.025*t
-    circle(c,r*cos(a),r*sin(a),rand()**4*3+.35,'#beff6f62')
+  // Ten translucent layers preserve the dense centre without submitting
+  // 580 separate screen-blend operations under the opening aperture.
+  c.fillStyle='#beff6f62'
+  for(let layer=0;layer<10;layer++) {
+    c.beginPath()
+    for(let i=0;i<58;i++) {
+      const r=rand()*R,a=rand()*tau+.025*t
+      const x=r*cos(a),y=r*sin(a),size=rand()**4*3+.35
+      c.moveTo(x+size,y)
+      c.arc(x,y,size,0,tau)
+    }
+    c.fill()
   }
   const n=[1,2,7,23][k]
   for(let i=0;i<n;i++) {
@@ -462,10 +471,10 @@ function instrument(parent,plate,state) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     const dpr=min(devicePixelRatio,2,sqrt(1700000/(w*h)))
     if (!w || !h) return
-    // This dial mixes offset radial gradients and hundreds of fine strokes.
-    // Request a CPU-backed surface here only: the first accelerated gradient
-    // can stall the compositor just as the dial enters the viewport.
-    const c=id==='syzygy' ? canvas.getContext('2d',{willReadFrequently:true}) : canvas.getContext('2d')
+    // Both instruments mix offset radial gradients and hundreds of fine
+    // strokes. Avoid a first-use GPU pipeline stall during their reveal.
+    const cpu=id==='syzygy'||id==='culture'
+    const c=cpu ? canvas.getContext('2d',{willReadFrequently:true}) : canvas.getContext('2d')
     if (!c) return
     if (s.w!==w || s.h!==h || canvas.width!==Math.round(w*dpr)) {
       canvas.width=Math.round(w*dpr)

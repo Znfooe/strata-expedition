@@ -211,11 +211,13 @@ function bindNavigation() {
   async function historyChange(){
     cancelAnimationFrame(pending)
     if(busy) { pending=requestAnimationFrame(historyChange);return }
-    const id=deck.parse(location.hash)
-    if(deck.url(id)!==location.hash)history.replaceState(null,'',deck.url(id))
-    if(id===state.route)return
-    if(state.menu&&!menu.open)await sections.closeReader()
-    await visit(id,false)
+    if(state.menu&&!menu.open){
+      busy=true
+      try{await sections.closeReader()}
+      finally{busy=false}
+    }
+    const id=deck.resolve()
+    if(id!==state.route)await visit(id,false)
   }
   window.addEventListener('popstate',historyChange)
   window.addEventListener('hashchange',historyChange)
@@ -296,8 +298,7 @@ async function start() {
   await sections.warm()
   sections.prime()
   deck=routeDeck(sections.rooms,state,scroll,visit,sections.prepare,()=>busy)
-  const initial=deck.parse(location.hash)
-  deck.show(initial,false)
+  deck.show(deck.resolve(),false)
   sections.prepare()
   media.addEventListener('change', () => {
     state.reduced = media.matches

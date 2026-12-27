@@ -62,6 +62,7 @@ test('a reveal starts with the destination painted; leaving exhibits hides every
   get('room-prev').click()
   expect(visit).toHaveBeenCalledWith('signals')
   state.reduced=true
+  history.replaceState(null,'','#/exhibits/signals')
   await deck.reveal('signals',false)
   expect(rooms.map(r=>r.hidden)).toEqual([false,true,true])
   deck.show('notes',true)
@@ -76,6 +77,17 @@ test('each cutout has corresponding vertex counts and can be traced backwards',(
     expect(pair[0].split(',').length).toBe(pair[1].split(',').length)
     expect(shutter(i,-1)).not.toEqual(pair)
   }
+})
+
+test('pending transitions never overwrite a newer browser history entry',async()=>{
+  const {deck}=setup()
+  deck.show('signals',true)
+  const change=deck.reveal('prism',true)
+  history.replaceState(null,'','#/field-notes')
+  await change
+  expect(location.hash).toBe('#/field-notes')
+  deck.show('atlas',false)
+  expect(location.hash).toBe('#/field-notes')
 })
 
 test('native scrolling keeps priority until an exhibit boundary; swipes respect interactive targets',()=>{

@@ -98,8 +98,16 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
     return station||Object.keys(paths).find(id=>paths[id]===slug)||'stage'
   }
   const url=id=>'#/'+(paths[id]||'exhibits/'+id)
+  function resolve(){
+    const id=parse(location.hash)
+    if(location.hash!==url(id))history.replaceState(null,'',url(id))
+    return id
+  }
   function record(id,push){
-    if(location.hash!==url(id))history[push?'pushState':'replaceState'](null,'',url(id))
+    // Only a click still departing its original history entry may push.
+    // Back/Forward may already have moved the URL during the reveal.
+    const atOrigin=!state.route || location.hash===url(state.route)
+    if(push && atOrigin && location.hash!==url(id))history.pushState(null,'',url(id))
     document.title=(labels[id]||names[ids.indexOf(id)])+' · STRATA'
   }
   const markers=rooms.map((room,i)=>{
@@ -134,6 +142,7 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
     const index=isRoom(id)?4:Object.keys(paths).indexOf(id)
     const returning=state.below&&index===0
     if(!state.below&&index>0)scroll.pin(false)
+    record(id,push)
     state.route=id
     state.below=index>0
     state.exit=0
@@ -149,7 +158,6 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
       if(i===index)b.setAttribute('aria-current','page')
       else b.removeAttribute('aria-current')
     })
-    record(id,push)
   }
 
   async function reveal(id,push){
@@ -187,5 +195,5 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
       incoming.focus({preventScroll:true})
     }
   }
-  return {parse,show,reveal,isRoom,url,get current(){return ids[selected]}}
+  return {parse,resolve,show,reveal,isRoom,url,get current(){return ids[selected]}}
 }

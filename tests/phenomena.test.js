@@ -52,6 +52,18 @@ test('Eclipse clock requests a CPU-friendly surface for its radial gradients',()
   expect(get).toHaveBeenCalledWith('2d',{willReadFrequently:true})
 })
 
+test('the microscope batches the 580 drifting grains instead of compositing each separately',()=>{
+  const {render,get,contexts,panels}=setup()
+  render(0,.016,'culture',.5)
+  const ctx=contexts.get(panels[3].querySelector('canvas'))
+  const fills=vi.spyOn(ctx,'fill')
+  const arcs=vi.spyOn(ctx,'arc')
+  render(100,.016,'culture',.5)
+  expect(arcs.mock.calls.length).toBeGreaterThan(900)
+  expect(fills.mock.calls.length).toBeLessThan(360)
+  expect(get).toHaveBeenCalledWith('2d',{willReadFrequently:true})
+})
+
 test('seven addressable plates; each selection updates its own reading and geometry',()=>{
   const {render,panels,contexts}=setup()
   expect(panels.map(p=>p.id)).toEqual(phenomena.map(p=>p.id))
