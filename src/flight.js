@@ -10,25 +10,30 @@ export function flight(state,scroll) {
   const caption=play.querySelector('span')
   const rift=/** @type {HTMLElement} */(crossing.querySelector('.rift'))
   const fall=/** @type {HTMLElement} */(crossing.querySelector('.fall'))
-  let direction=0, head=0, letters=[], suspended=0
+  let direction=0, head=0, letters=[], suspended=0, tunnel=false
+  function sync(){
+    pause.hidden=state.reduced||(!direction&&!suspended&&!tunnel)
+    const text=direction?'Pause flight':suspended?'Resume flight':'Play flight'
+    if(pause.textContent!==text)pause.textContent=text
+  }
   function mode(d){
     direction=d
     play.setAttribute('aria-pressed',String(!!d))
-    pause.hidden=!d&&!suspended
-    pause.textContent=d?'Pause flight':'Resume flight'
+    sync()
     caption.textContent=d?'Pause flight':'Play flight'
     get('stage').classList.toggle('autopilot',!!d)
   }
   function stop(){
     suspended=0
     if(direction) mode(0)
-    else pause.hidden=true
+    else sync()
   }
   play.onclick=()=>{
     if(state.reduced) return
     if(direction) return stop()
     scroll.stop()
     head=state.position
+    suspended=0
     mode(head>1.75?-1:1)
   }
   pause.onclick=()=>{
@@ -38,11 +43,13 @@ export function flight(state,scroll) {
     } else if(suspended){
       mode(suspended)
       suspended=0
-    }
+    } else play.click()
   }
   for(const type of ['pointerdown','keydown','wheel','touchstart','resize','blur']) {
     window.addEventListener(type,e=>{
-      if(!(e.target instanceof Node && (play.contains(e.target)||pause.contains(e.target))) || type==='wheel') stop()
+      const onControl=e.target instanceof Node && (play.contains(e.target)||pause.contains(e.target))
+      const activating=type!=='keydown'||(e instanceof KeyboardEvent && (e.key===' '||e.key==='Enter'))
+      if(!onControl || !activating || type==='wheel') stop()
     },{passive:true})
   }
   function drive(dt){
@@ -66,6 +73,8 @@ export function flight(state,scroll) {
   }
   function paint(p,reduced){
     const offset=p-Math.round(p), d=Math.abs(offset)
+    tunnel=!reduced && d>.19
+    sync()
     const phase=p%1-.5
     const strength=reduced?0:clamp((d-.26)/.14,0,1)
     crossing.style.opacity=String(strength)

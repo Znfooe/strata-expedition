@@ -9,7 +9,7 @@ const get=id=>document.getElementById(id)
 const context={
   save:vi.fn(),restore:vi.fn(),clearRect:vi.fn(),translate:vi.fn(),scale:vi.fn(),rotate:vi.fn(),
   beginPath:vi.fn(),moveTo:vi.fn(),lineTo(){},arc:vi.fn(),stroke:vi.fn(),fill:vi.fn(),
-  fillRect(){},createRadialGradient:()=>({addColorStop(){}})
+  fillRect(){},createRadialGradient:vi.fn(()=>({addColorStop(){}}))
 }
 function hardware(){
   const fns=['createShader','attachShader','shaderSource','compileShader','deleteShader','createProgram',
@@ -118,4 +118,24 @@ test('CPU fallback keeps projecting all three forms in a narrow viewport',()=>{
   s.resize()
   for(const v of [0,.5,1,1.5,2])s.draw(1,v,.1,.3,v===2?1:0)
   expect(context.stroke).toHaveBeenCalledTimes(4*96)
+})
+
+test.each(['compile','link'])('a %s failure leaves both instruments operable on a fresh 2D canvas',reason=>{
+  const gl=hardware()
+  gl.getShaderParameter=()=>reason!=='compile'
+  gl.getProgramParameter=()=>reason!=='link'
+  gl.getProgramInfoLog=gl.getShaderInfoLog=()=>reason
+  HTMLCanvasElement.prototype.getContext.mockImplementation(type=>type==='2d'?context:gl)
+  const {frame}=gallery({reduced:false})
+  for(const id of ['alloy','echoes']){
+    const room=get(id)
+    const first=room.querySelector('canvas')
+    frame(100,.016,room,.5,true)
+    expect(room.querySelector('canvas')).not.toBe(first)
+    room.querySelector('.choices button:last-child').click()
+    frame(170,.016,room,.5,false)
+  }
+  expect(get('sculpture').onpointerdown).toBeTypeOf('function')
+  expect(context.createRadialGradient).toHaveBeenCalled()
+  expect(context.stroke).toHaveBeenCalled()
 })

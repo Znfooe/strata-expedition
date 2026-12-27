@@ -28,7 +28,7 @@
 .phenomenon canvas:focus-visible { outline:2px dashed currentColor; outline-offset:-6px; }
 .phenomenon :is(h2,.ph-guide,.ph-reading) { pointer-events:none; }
 .phenomenon h2 {
-  font:560 var(--face)/.92 Geist,Arial,sans-serif;
+  font:550 var(--face)/.92 Geist,Arial,sans-serif;
   letter-spacing:-.07em;
   left:var(--pad);
   top:var(--roof);
@@ -38,7 +38,7 @@
   left:var(--pad);
   bottom:calc(var(--floor) + 84px);
 }
-.phenomenon h3 { font:540 1.52em/1.06 Geist,Arial,sans-serif; letter-spacing:-.047em; margin:0 0 .5em; }
+.phenomenon h3 { font:550 1.52em/1.06 Geist,Arial,sans-serif; letter-spacing:-.047em; margin:0 0 .5em; }
 .phenomenon p { font:inherit; letter-spacing:-.017em; margin:0; }
 .phenomenon .ph-guide {
   right:var(--pad);
@@ -74,7 +74,7 @@
 /* Survey print — stagger the labels against the contour grid. */
 .station.phenomenon:where(#relief) { background:#0939c1; color:#e4f5ff; }
 .station.phenomenon:where(#relief) canvas { top:var(--roof); right:1%; width:68%; height:76%; }
-.station.phenomenon:where(#relief) h2 { width:4.1em; font-weight:650; top:calc(var(--roof) + 4%); }
+.station.phenomenon:where(#relief) h2 { width:4.1em; font-weight:550; top:calc(var(--roof) + 4%); }
 .station.phenomenon:where(#relief) h2::after {
   content:'';
   display:block;
@@ -94,16 +94,16 @@
 .station.phenomenon:where(#deflection) h2 { font-size:1.65em; letter-spacing:-.05em; }
 .station.phenomenon:where(#deflection) .ph-guide { top:var(--roof); bottom:auto; color:#ae3213; }
 .station.phenomenon:where(#deflection) .ph-reading { bottom:var(--floor); left:auto; right:var(--pad); width:min(42vw,37em); }
-.station.phenomenon:where(#deflection) button { font-weight:760; text-transform:uppercase; font-size:1.35em; letter-spacing:-.055em; padding-inline:.58em; }
+.station.phenomenon:where(#deflection) button { font-weight:780; text-transform:uppercase; font-size:1.35em; letter-spacing:-.055em; padding-inline:.58em; }
 .station.phenomenon:where(#deflection) button[aria-pressed=true] { color:white; background:black; }
 
 /* An engraved dial, with four stops in the margin. */
 .station.phenomenon:where(#syzygy) { background:#12110f; color:#eddcb6; }
 .station.phenomenon:where(#syzygy) canvas { width:54%; height:82%; left:25%; top:13%; cursor:ew-resize; }
-.station.phenomenon:where(#syzygy) h2 { font:italic 400 calc(var(--face)*.86)/.91 Georgia,serif; width:3.9em; letter-spacing:-.052em; }
+.station.phenomenon:where(#syzygy) h2 { font:italic 500 calc(var(--face)*.86)/.91 Georgia,serif; width:3.9em; letter-spacing:-.052em; }
 .station.phenomenon:where(#syzygy) .ph-options { left:auto; right:var(--pad); flex-direction:column; bottom:45%; transform:translateY(50%); gap:10px; }
 .station.phenomenon:where(#syzygy) button {
-  font:400 1.32em/1 Georgia,serif;
+  font:500 1.32em/1 Georgia,serif;
   width:2.64em;
   height:2.64em;
   border:1px solid #d5b88173;
@@ -111,14 +111,14 @@
 }
 .station.phenomenon:where(#syzygy) button[aria-pressed=true] { background:#ecc375; color:#191202; }
 .station.phenomenon:where(#syzygy) .ph-reading { width:22%; bottom:var(--floor); }
-.station.phenomenon:where(#syzygy) h3 { font-family:Georgia,serif; font-weight:400; }
+.station.phenomenon:where(#syzygy) h3 { font-family:Georgia,serif; font-weight:500; }
 
 /* A specimen offsets its taxonomic record. */
 .station.phenomenon:where(#culture) { background:#071006; color:#d6fc71; }
 .station.phenomenon:where(#culture) canvas { left:1%; top:12%; width:56%; height:84%; }
 .station.phenomenon:where(#culture) h2 { left:59%; width:4.3em; top:18%; font-size:calc(var(--face)*.82); }
 .station.phenomenon:where(#culture) .ph-reading { left:59%; top:51%; bottom:auto; width:34%; color:#d8e8cc; }
-.station.phenomenon:where(#culture) h3 { font:italic 400 1.86em/1.05 Georgia,serif; color:#d6fc71; }
+.station.phenomenon:where(#culture) h3 { font:italic 500 1.86em/1.05 Georgia,serif; color:#d6fc71; }
 .station.phenomenon:where(#culture) .ph-options { left:59%; bottom:13%; border-top:1px solid #d6fc7155; }
 .station.phenomenon:where(#culture) button { padding:.1em .8em; font:500 var(--caption)/1.2 Plex,monospace; }
 .station.phenomenon:where(#culture) button[aria-pressed=true] { box-shadow:inset 0 3px #d6fc71; color:white; }
@@ -128,7 +128,7 @@
 .station.phenomenon:where(#prism) { color:#112034; background:#e4ecf1; }
 .station.phenomenon:where(#prism) canvas { top:7%; height:90%; left:26%; width:74%; cursor:ew-resize; }
 .station.phenomenon:where(#prism) h2 {
-  top:calc(var(--roof) + 6.5%); width:4.45em; font-size:calc(var(--face)*1.04); font-weight:400;
+  top:calc(var(--roof) + 6.5%); width:4.45em; font-size:calc(var(--face)*1.04); font-weight:500;
   letter-spacing:-.075em; transform:rotate(-8deg); transform-origin:0 50%;
 }
 .station.phenomenon:where(#prism) .ph-options { flex-direction:column; width:16%; bottom:31%; gap:0; }
@@ -150,9 +150,9 @@
 /* Kinetic print: an oversized field cut by the paper edge. */
 .station.phenomenon:where(#moire) { color:#101010; background:#fff; }
 .station.phenomenon:where(#moire) canvas { width:64%; height:calc(100% - var(--roof)); top:var(--roof); right:0; border-radius:50% 0 0 50%; }
-.station.phenomenon:where(#moire) h2 { text-transform:uppercase; color:#e52c0b; font-size:calc(var(--face)*.78); font-weight:850; letter-spacing:-.075em; background:white; padding-right:.18em; }
+.station.phenomenon:where(#moire) h2 { text-transform:uppercase; color:#e52c0b; font-size:calc(var(--face)*.78); font-weight:780; letter-spacing:-.075em; background:white; padding-right:.18em; }
 .station.phenomenon:where(#moire) .ph-options { flex-direction:column; bottom:36%; }
-.station.phenomenon:where(#moire) button { font-size:1.7em; font-weight:670; letter-spacing:-.065em; justify-content:start; padding:.12em 0; }
+.station.phenomenon:where(#moire) button { font-size:1.7em; font-weight:780; letter-spacing:-.065em; justify-content:start; padding:.12em 0; }
 .station.phenomenon:where(#moire) button[aria-pressed=true] { color:#e52c0b; text-decoration:line-through; }
 .station.phenomenon:where(#moire) .ph-reading { bottom:var(--floor); }
 .station.phenomenon:where(#moire) .ph-guide { color:#101010; background:white; padding:6px; }

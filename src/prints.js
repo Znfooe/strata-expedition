@@ -165,13 +165,14 @@ function metallic(canvas,gl){
     gl.drawArrays(gl.TRIANGLES,0,3)
   }
 }
-export function print(canvas,id){
-  if(id==='alloy'){
+export function print(canvas,id,cpuOnly=false){
+  if(id==='alloy'&&!cpuOnly){
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false})
     if(gl)return metallic(canvas,gl)
   }
   const painter={signals:oscillator,drift:ink,corridor:warp,chart,alloy:drops}[id]
   const c=canvas.getContext('2d')
+  if(!c)return null
   return (t,m,x,y)=>{
     fit(canvas,1360)
     const {width:w,height:h}=canvas

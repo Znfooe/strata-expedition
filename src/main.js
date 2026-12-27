@@ -68,6 +68,7 @@ function paint(time) {
   if (changed) {
     camera.paint(position,reduced)
     chapter.style.opacity = String(visible)
+    chapter.style.visibility = visible===0?'hidden':''
     world.style.setProperty('--dusk',String(Math.max(0, position-1)*visible))
     chapter.style.translate = reduced ? 'none' : '0 '+(-offset*13)+'vh'
     chapter.style.setProperty('--reveal',String(visible))

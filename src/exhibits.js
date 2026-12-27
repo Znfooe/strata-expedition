@@ -72,6 +72,19 @@ function kinetic(section,info){
   return null
 }
 
+// A canvas that already obtained a GL context cannot switch to 2D, even
+// if the driver then rejected its program. Retry on an unclaimed surface.
+function boot(canvas,create,replace){
+  try {
+    return create(canvas,false)
+  } catch {
+    const next=canvas.cloneNode(false)
+    canvas.replaceWith(next)
+    replace(next)
+    return create(next,true)
+  }
+}
+
 // The finale has its own physical model. Tilt is spring-loaded, azimuth
 // coasts after release, and the explosion has a latched keyboard equivalent.
 function sculpture(root,canvas,state){
@@ -107,7 +120,15 @@ function sculpture(root,canvas,state){
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{held=false;dirty=true}
   return (time,dt,index,update)=>{
-    if(renderer===undefined)renderer=createSculpture(canvas)
+    if(renderer===undefined)renderer=boot(canvas,createSculpture,next=>{
+      for(const event of ['onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture']){
+        next[event]=canvas[event]
+      }
+      resize.disconnect()
+      canvas=next
+      resize.observe(canvas)
+      held=false
+    })
     if(state.reduced&&!dirty&&!update)return
     if(!held&&!state.reduced){
       spin+=speed*dt
@@ -127,7 +148,7 @@ function instrument(section,info,state){
   const buttons=[...section.querySelectorAll('.choices button')]
   const detail=section.querySelector('.detail')
   const layout=kinetic(section,info)
-  const canvas=section.querySelector('canvas')
+  let canvas=section.querySelector('canvas')
   const echo=id==='echoes'?sculpture(section,canvas,state):null
   const vanes=section.querySelectorAll('.blades i')
   let x=0,y=0,dx=0,dy=0,index=0,dirty=true,draw,last=-100,clock=0
@@ -164,7 +185,10 @@ function instrument(section,info,state){
     y=animate?follow(y,dy,7,delta):0
     if(echo)echo(t,Math.max(dt,delta),index,dirty||force)
     else if(canvas){
-      if(draw===undefined)draw=print(canvas,id)
+      if(draw===undefined)draw=boot(canvas,(c,cpu)=>print(c,id,cpu),next=>{
+        canvas=next
+        new ResizeObserver(()=>{dirty=true}).observe(canvas)
+      })
       draw?.(t,index,x,y,state.reduced)
     }
     if(vanes.length){

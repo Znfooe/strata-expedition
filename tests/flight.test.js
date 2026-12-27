@@ -37,6 +37,9 @@ test('the flight passes through both optical events, coasts back, and yields on 
   expect(document.querySelector('h1').textContent).toBe('Ascent')
   camera.paint(.5,true)
   expect(get('crossing').style.opacity).toBe('0')
+  get('fly').click()
+  get('fly').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
+  expect(get('fly').getAttribute('aria-pressed')).toBe('false')
   state.reduced=true
   get('fly').click()
   expect(get('pause').hidden).toBe(true)

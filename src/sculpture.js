@@ -206,8 +206,8 @@ function cpu(ctx) {
   }
 }
 
-export function createSculpture(canvas) {
-  const gl = canvas.getContext('webgl',{alpha:false,antialias:false,depth:false})
+export function createSculpture(canvas,cpuOnly=false) {
+  const gl = !cpuOnly && canvas.getContext('webgl',{alpha:false,antialias:false,depth:false})
   const paint = gl ? gpu(gl,240,264) : cpu(canvas.getContext('2d'))
   function resize() {
     const w = max(1,canvas.clientWidth), h = max(1,canvas.clientHeight)

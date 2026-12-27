@@ -26,8 +26,8 @@ npm run dev
 
 - 依次执行 `npm run lint`、`npm run typecheck`、`npm audit`、`npm test`、`npm run build`，最后 `npm run preview` 预览静态构建。覆盖分母为 src 下全部 JS，GLSL 在独立浏览器测试验证，不计入 JS 行覆盖。
 - Vite 输出为 `dist`。Vercel 项目根目录选此目录，框架 Vite、构建 `npm run build`、输出 `dist`。无 API、Serverless、数据库、外部字体、运行时 CDN、跟踪器或环境变量。详见 [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) 和 [Hobby 额度](https://vercel.com/docs/plans/hobby)。只有本地构建，没有推送、部署或开通服务。
-- 运行时静态文件仅为构建后的 HTML、JS、CSS、字体、WebP、图标及许可证。若想换图，替换 public 中同名素材，并校准 GLSL 的 focus 和地平线。手工复制部署包只需 dist 的内容。
-- 上一个已审核版本 5aeff4b。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
+- 运行时静态文件仅为构建后的 HTML、JS、CSS、字体、WebP、图标及许可证。调整实时全景请编辑 src/terrain.glsl；替换 public 中同名素材仅影响归档、预览图或降级。手工复制部署包只需 dist 的内容。
+- 上一个已审核版本 c4df729。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
 
 ## 分层与视觉
 
