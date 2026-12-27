@@ -123,6 +123,23 @@ test('inertia during a reveal cannot trigger another step in the destination',()
   expect(visit).toHaveBeenLastCalledWith('echoes')
 })
 
+test('an arrow handled inside an exhibit canvas cancels a half step without navigating',()=>{
+  const {deck,visit}=setup()
+  deck.show('signals',false)
+  const canvas=document.createElement('canvas')
+  get('signals').append(canvas)
+  canvas.addEventListener('keydown',event=>{
+    event.preventDefault()
+    event.stopPropagation()
+  })
+  wheel(120,0)
+  canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))
+  wheel(120,300)
+  expect(visit).not.toHaveBeenCalled()
+  wheel(120,540)
+  expect(visit.mock.calls).toEqual([['prism']])
+})
+
 test('staged exhibits use two notches, reject the tail, and never bank a reversed notch',()=>{
   const {deck,visit}=setup()
   const room=get('echoes')

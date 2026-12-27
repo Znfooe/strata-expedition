@@ -36,7 +36,9 @@ function wheelNavigation(enabled,current,edge,vertical){
   const threshold=44
   let burst
   const reset=()=>{burst=null}
-  for(const event of ['pointerdown','keydown','touchstart','blur','resize']){
+  // Canvas controls consume arrow keys locally, before they can bubble.
+  window.addEventListener('keydown',reset,true)
+  for(const event of ['pointerdown','touchstart','blur','resize']){
     window.addEventListener(event,reset,{passive:true})
   }
   window.addEventListener('wheel',e=>{
