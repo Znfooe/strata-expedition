@@ -46,6 +46,11 @@ function setup(reduced=false) {
   return {render,panels,state,contexts,get}
 }
 afterEach(()=>vi.restoreAllMocks())
+test('Eclipse clock requests a CPU-friendly surface for its radial gradients',()=>{
+  const {render,get}=setup()
+  render(0,.016,'syzygy',.5)
+  expect(get).toHaveBeenCalledWith('2d',{willReadFrequently:true})
+})
 
 test('seven addressable plates; each selection updates its own reading and geometry',()=>{
   const {render,panels,contexts}=setup()

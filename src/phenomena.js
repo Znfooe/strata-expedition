@@ -460,7 +460,10 @@ function instrument(parent,plate,state) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     const dpr=min(devicePixelRatio,2,sqrt(1700000/(w*h)))
     if (!w || !h) return
-    const c=canvas.getContext('2d')
+    // This dial mixes offset radial gradients and hundreds of fine strokes.
+    // Request a CPU-backed surface here only: the first accelerated gradient
+    // can stall the compositor just as the dial enters the viewport.
+    const c=id==='syzygy' ? canvas.getContext('2d',{willReadFrequently:true}) : canvas.getContext('2d')
     if (!c) return
     if (s.w!==w || s.h!==h || canvas.width!==Math.round(w*dpr)) {
       canvas.width=Math.round(w*dpr)

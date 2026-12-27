@@ -237,5 +237,10 @@ export function gallery(state){
     if(players.has(id))players.get(id)(now,dt,progress,force)
     else observatory(now,dt,id,progress)
   }
-  return {rooms,frame}
+  function prime(){
+    // Pay the two remaining driver setup costs once behind the loading
+    // shutter. Do not keep a render loop running for hidden stations.
+    for(const id of ['alloy','echoes'])players.get(id)(0,0,0,true)
+  }
+  return {rooms,frame,prime}
 }

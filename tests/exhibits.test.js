@@ -111,6 +111,18 @@ test('metallic light boxes receive the cursor and discrete or interpolated mater
   expect(gl.uniform3f.mock.calls[1][2]).toBe(3)
   expect(gl.drawArrays).toHaveBeenCalledTimes(2)
 })
+test('the loader primes the two extra GL contexts and reuses both on first entry',()=>{
+  const gl=hardware()
+  HTMLCanvasElement.prototype.getContext.mockReturnValue(gl)
+  const work=gallery({reduced:false})
+  work.prime()
+  expect(gl.createProgram).toHaveBeenCalledTimes(2)
+  expect(gl.drawArrays).toHaveBeenCalledTimes(4)
+  work.frame(2600,.02,get('alloy'),.2,true)
+  work.frame(3200,.02,get('echoes'),.3,true)
+  expect(gl.createProgram).toHaveBeenCalledTimes(2)
+  expect(gl.drawArrays).toHaveBeenCalledTimes(8)
+})
 test('CPU fallback keeps projecting all three forms in a narrow viewport',()=>{
   const c=document.createElement('canvas')
   Object.defineProperties(c,{clientWidth:{value:326},clientHeight:{value:600}})

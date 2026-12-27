@@ -273,6 +273,7 @@ async function start() {
   camera=flight(state,scroll)
   sections = expedition(state,mask,scroll,()=>active)
   await sections.warm()
+  sections.prime()
   media.addEventListener('change', () => {
     state.reduced = media.matches
     sections.refresh()
