@@ -1,4 +1,5 @@
-import {advanceReel} from './reels.js'
+import {advanceReel,scrubReel} from './reels.js'
+import {wheelGain,wheelPixels} from './wheel.js'
 
 const paths={stage:'journey',atlas:'atlas',notes:'field-notes',receiver:'receiver'}
 const labels={stage:'Journey',atlas:'Atlas',notes:'Field notes',receiver:'Receiver'}
@@ -31,33 +32,55 @@ export function shutter(i,direction){
   })
 }
 
+function wheelNavigation(enabled,current,edge,vertical){
+  const threshold=44
+  let burst
+  const reset=()=>{burst=null}
+  for(const event of ['pointerdown','keydown','touchstart','blur','resize']){
+    window.addEventListener(event,reset,{passive:true})
+  }
+  window.addEventListener('wheel',e=>{
+    const delta=wheelPixels(e)
+    if(e.ctrlKey||e.defaultPrevented||!delta)return reset()
+    const dir=Math.sign(delta), amount=Math.abs(delta), now=e.timeStamp
+    // Keep a consumed gesture locked through the reveal, even if inertia
+    // continues sending events while the destination is being mounted.
+    const tail=burst?.locked&&burst.dir===dir&&now-burst.stamp<=175
+    if(tail)burst.stamp=now
+    if(!enabled()||!edge(dir)){
+      if(!tail)reset()
+      return
+    }
+    if(e.cancelable)e.preventDefault()
+    const room=current()
+    if(tail){
+      if(room===burst.room)scrubReel(room,dir,amount,true)
+      return
+    }
+    if(!burst||burst.locked||burst.room!==room||burst.dir!==dir||now-burst.stamp>1000){
+      burst={room,dir,stamp:now,distance:0,effort:0,locked:false}
+    }
+    burst.stamp=now
+    burst.distance+=amount
+    // One 100–120px mouse notch used to be enough for a whole step.
+    // Cap its contribution before scaling; finer trackpad deltas add up.
+    burst.effort+=Math.min(amount,threshold)*wheelGain
+    if(burst.distance>=threshold&&scrubReel(room,dir,burst.distance)){
+      burst.locked=true
+    } else if(burst.effort>=threshold){
+      burst.locked=true
+      vertical(dir)
+    }
+  },{passive:false})
+  return ()=>{if(!burst?.locked)reset()}
+}
+
 function gestures(move,enabled,current){
   const atTop=()=>scrollY<2
   const atBottom=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-2
   const edge=dir=>dir>0?atBottom():atTop()
-  let stamp=-999,total=0,locked=false,start,owner
+  let start
   const vertical=dir=>{if(!advanceReel(current(),dir))move(dir)}
-  window.addEventListener('wheel',e=>{
-    if(!enabled()||e.ctrlKey||!e.deltaY)return
-    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
-    const dir=Math.sign(delta)
-    if(!edge(dir))return
-    if(e.cancelable)e.preventDefault()
-    if(e.timeStamp-stamp>175||Math.sign(total)!==dir){
-      total=0
-      locked=false
-      owner=null
-    }
-    stamp=e.timeStamp
-    total+=delta
-    if(locked && owner===current()){
-      advanceReel(owner,dir,Math.abs(delta),true)
-    } else if(!locked&&Math.abs(total)>=44){
-      locked=true
-      if(advanceReel(current(),dir,Math.abs(total)))owner=current()
-      else move(dir)
-    }
-  },{passive:false})
   window.addEventListener('keydown',e=>{
     if(!enabled()||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target instanceof HTMLInputElement)return
     const step={ArrowLeft:-1,ArrowRight:1,Home:-Infinity,End:Infinity,
@@ -89,6 +112,7 @@ function gestures(move,enabled,current){
       if(a.free&&Math.abs(dx)>65)move(Math.sign(dx))
     } else if(Math.abs(dy)>62&&(dy>0?a.end:a.top))vertical(Math.sign(dy))
   },{passive:true})
+  return wheelNavigation(enabled,current,edge,vertical)
 }
 
 export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
@@ -149,8 +173,9 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
   }
   prev.onclick=()=>step(-1,true)
   next.onclick=()=>step(1,true)
-  gestures(step,()=>isRoom(state.route)&&!locked()&&!state.menu,()=>rooms[selected])
+  const clearPendingWheel=gestures(step,()=>isRoom(state.route)&&!locked()&&!state.menu,()=>rooms[selected])
   function show(id,push){
+    clearPendingWheel()
     const index=isRoom(id)?4:Object.keys(paths).indexOf(id)
     const returning=state.below&&index===0
     if(!state.below&&index>0)scroll.pin(false)

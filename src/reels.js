@@ -1,3 +1,5 @@
+import {wheelGain} from './wheel.js'
+
 // An exhibit can borrow vertical navigation. Only a *new* gesture, after
 // the final frame has landed, may hand control back to the gallery.
 const reels=new WeakMap()
@@ -6,8 +8,14 @@ const prompts={
   alloy:'Scroll through materials',
   echoes:'Scroll through forms'
 }
-export function advanceReel(room,dir,pixels=120,continuation=false){
-  return reels.get(room)?.(dir,pixels,continuation) ?? false
+export function advanceReel(room,dir,pixels=120,continuation=false,gain=1){
+  // Apply gain after the cap so large wheel events also travel half as far.
+  return reels.get(room)?.(dir,Math.min(160,pixels)*gain,continuation) ?? false
+}
+
+// Only a continuous reel consumes distance before a discrete step is due.
+export function scrubReel(room,dir,pixels,continuation=false){
+  return room.id==='prism' && advanceReel(room,dir,pixels,continuation,wheelGain)
 }
 
 export function mountReel(room,select,count=4){
@@ -60,7 +68,7 @@ export function mountReel(room,select,count=4){
   reels.set(room,(dir,pixels,continuation)=>{
     if(stepped && continuation)return true
     const next=stepped?Math.max(0,Math.min(end,target+dir)):
-      Math.max(0,Math.min(480,target*480+dir*Math.min(160,pixels)))/480
+      Math.max(0,Math.min(480,target*480+dir*pixels))/480
     if(next===target)return continuation || value!==target
     if(stepped)select(next)
     else seek(next)
