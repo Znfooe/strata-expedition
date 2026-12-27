@@ -92,6 +92,9 @@ export function logbook(state,mask) {
     await travel(true)
   }
   async function leave(){
+    // A reversed opening ends at the sampled hover zoom, not the resting
+    // crop. Hold it while ownership (and the :hover hit target) changes.
+    const held=motion && source.shared && source.media instanceof HTMLImageElement
     if(motion){
       motion.reverse()
       await motion.done
@@ -100,12 +103,18 @@ export function logbook(state,mask) {
       if(source?.shared && source.media.parentNode!==folio)folio.append(source.media)
       await travel(false)
     }
+    if(held)source.media.style.scale=source.zoom
     if(source?.shared)source.mount.prepend(source.media)
     folio.replaceChildren()
     reader.close()
     document.body.append(cursor)
     state.menu=false
     origin.focus({preventScroll:true})
+    if(held){
+      // Commit the matching first frame before yielding to the CSS transition.
+      void source.media.offsetWidth
+      source.media.style.removeProperty('scale')
+    }
     dirty=true
     closing=null
   }
@@ -119,7 +128,12 @@ export function logbook(state,mask) {
   get('#return').onclick=close
   reader.oncancel=e=>{ e.preventDefault(); close() }
   reader.onkeydown=e=>{
-    if(e.key==='ArrowRight' || e.key==='ArrowLeft') {
+    // A second native cancel can be non-cancelable; don't let it dismiss
+    // the top layer while the print is still returning to the grid.
+    if(e.key==='Escape'){
+      e.preventDefault()
+      close()
+    }else if(e.key==='ArrowRight' || e.key==='ArrowLeft') {
       e.preventDefault()
       turn(e.key==='ArrowRight'?1:-1)
     }

@@ -43,9 +43,10 @@ export function unfold(reader,source,entering,reduced) {
         {opacity:1,translate:'0 0',offset:Math.min(1,start+.44)}
       ],'ease-in-out')
     }
-    reveal('#return',.1,0)
-    reveal('.eyebrow',.27,12)
-    reveal('#reading-title',.35,26)
+    // Keep the close control clear of the outgoing masthead.
+    reveal('#return',.38,0)
+    reveal('.eyebrow',.35,12)
+    reveal('#reading-title',.4,26)
     reveal('#prose',.46,22)
     reveal('.paging',.56,12)
   }
