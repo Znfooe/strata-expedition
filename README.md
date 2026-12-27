@@ -1,6 +1,6 @@
 # STRATA
 
-STRATA 6 是一个分为五个独立视图的交互远征站。除展厅外四个模块共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 13 件作品共 51 项（12 × 4 个观测条目、3 种点云形态），合计 66 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
+STRATA 7 是一个分为五个独立视图的交互远征站。除展厅外四个模块共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 13 件作品共 51 项（12 × 4 个观测条目、3 种点云形态），合计 66 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
 
 ## 玩法
 
@@ -9,7 +9,7 @@ STRATA 6 是一个分为五个独立视图的交互远征站。除展厅外四�
 1. Journey：Play flight 沿原滚动路径自动穿过 Whiteout 冰晶隧道与 Freefall 引力涡旋，Pause / Resume 暂停或继续，手动滚动接管。可水平拖拽，或沿底部时间尺来回寻帧，不自动吸附。Spectral view 切换光谱，Read field note 阅读手记。减少动效时关闭自动飞行，渐变换幕。
 2. Exhibits：从顶部直达展厅，或开 Index 选任一幕。按顺序是波形记忆、地壳切片、液态金属、引力排字、未寄出的信、食相仪、空间航道、微观培养皿、机械翻牌、光学碎片、双频地平线、日光百叶及 Echoes。各幕有独立交互和文本；Echoes 按住画布散开、横拖旋转、松手聚合，也可用 Disperse / Reassemble 按钮。
 3. Atlas：切换 Aurelia、Nivalis、Umbra，看由程序实时着色的风暴、冰裂纹与吸积盘。拖动旋转，± 调整 0.6 至 1.4 倍；聚焦星球后也可以用方向键。无 WebGL 时回退风景局部示意。
-4. Field notes：打开任一条目，左右键翻页，Esc 关闭。三篇远征影像与三篇动态曲线研究交错展开。手记里的三个频点用于最后的接收器。
+4. Field notes：点击任一张照片或曲线图，原图从当前位置放大为主图，标题和正文依次展开。桌面沿原列扩展，竖屏在顶部展开。左右键翻页，Esc 或 Close 收回到最初的卡片，保留列表滚动位置；放大过程中也能反向收回。手记里的三个频点用于最后的接收器。
 5. Receiver：拖动调谐标尺或点 Seek signal 解锁三条消息和接收器下方的最终日志。仅当前页面计数，无需麦克风权限。
 
 ### 展厅内的滚动交互
@@ -40,7 +40,7 @@ npm run dev
 - 依次执行 `npm run lint`、`npm run typecheck`、`npm audit`、`npm test`、`npm run build`，最后 `npm run preview` 预览静态构建。覆盖分母为 src 下全部 JS，GLSL 在独立浏览器测试验证，不计入 JS 行覆盖。
 - [Vercel 正式站](https://strata-expedition-eta.vercel.app/) 使用现有 Hobby 项目。通过插件发布本地验证过的 `dist` 内容与仅含响应头的 `vercel.json`，不在云端二次构建。无 API、Serverless、数据库、外部字体、运行时 CDN、跟踪器或环境变量，不添加付费服务。
 - 运行时静态文件仅为构建后的 HTML、JS、CSS、字体、WebP、图标及许可证。调整实时全景请编辑 src/terrain.glsl；替换 public 中同名素材仅影响归档、预览图或降级。手工复制部署包只需 dist 的内容。
-- 上一个已审核版本 9c83da5。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
+- 上一个已审核版本 dc6ff57。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
 
 ## 分层与视觉
 
@@ -50,5 +50,6 @@ npm run dev
 - src/routes.js、src/routes.css：五路哈希导航、记录历史、展厅翻页和方向遮罩。仅在 Journey 开启滚动钉住；展品换场先预绘来件，再裁切揭幕并收回上一件。src/selection.js 在作品内部按内容使用波形、百叶、光圈等遮罩；WebGL 展品保留自身的连续形变。
 - src/exhibits.js、src/phenomena.js 调度当前展品的实时画面，src/prints.js 绘制波形、航道和液体降级效果，src/alloy.frag 用距离场渲染液滴，src/sculpture.js 以同一组 63,360 个顶点在三种拓扑间映射，无 WebGL 时降采样至 12,288 个点。
 - src/atlas.js 与 src/orbits.frag：正常渲染仅输入算法生成的 256² 噪声查找表和姿态参数，不采样照片。src/instruments.js 绘制三种动态曲线及调谐地形。src/archive.js 保存原创虚构手记和观测参数，不是天文测量数据。
+- src/logbook.js 维护原位图片、翻页及焦点，src/unfold.js 通过 Web Animations 联动图片尺寸、裁切和排版。原生 dialog 保持焦点隔离，Field notes 不切路由、不执行全屏遮罩。减少动效时改为 160ms 淡变，Journey 的 Read field note 入口保持原行为。
 - src/main.js：预加载、字幕、目录、遮罩、焦点与音效；src/audio.js 合成两层带通风噪。Mask / Clip Transition 为 370ms，滚动时长随用户手势，非手势跨幕推进给足镜头移动时间。系统减少动效时关闭镜头、色散、惯性、自定义光标及 CSS 位移动画，保留淡变。
 - [美术提示词](docs/artwork.md) · [技能和流程](docs/workflow.md)

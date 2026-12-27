@@ -1,6 +1,7 @@
 import { notes } from './archive.js'
 import { drawStudy,fit } from './instruments.js'
 import { clamp } from './motion.js'
+import { unfold } from './unfold.js'
 
 function artwork(note) {
   if (note.image) {
@@ -20,8 +21,9 @@ export function logbook(state,mask) {
   const journal=document.getElementById('journal')
   const reader=/** @type {HTMLDialogElement} */(document.getElementById('reader'))
   const get=s=>reader.querySelector(s)
+  const folio=get('#folio')
   const cursor=document.getElementById('cursor')
-  let active=0, origin, page, changing=false, last=-100, dirty=true
+  let active=0, origin, source, page, motion, closing, turning, last=-100, dirty=true
   const exhibits=notes.map((note,i)=>{
     const button=document.createElement('button')
     button.className='exhibit'
@@ -29,18 +31,21 @@ export function logbook(state,mask) {
     button.innerHTML='<span class="mount"></span><span class="caption"><strong>'+note.title+
       '</strong><span>Day '+note.day+'</span></span>'
     const media=artwork(note)
-    button.firstElementChild.append(media,document.querySelector('#next svg').cloneNode(true))
+    const mount=button.firstElementChild
+    mount.append(media,document.querySelector('#next svg').cloneNode(true))
     journal.append(button)
     button.onclick=()=>open(i,button)
-    return {button,media}
+    return {button,mount,media,note}
   })
   new ResizeObserver(()=>{ dirty=true }).observe(journal)
 
   function show(i) {
     active=(i+notes.length)%notes.length
     const note=notes[active]
-    page=artwork(note)
-    get('#folio').replaceChildren(page)
+    // Only borrow the clicked print. Neighbouring thumbnails stay visible
+    // behind the returning sheet, even after navigating to another entry.
+    page=source?.shared && source.note===note ? source.media : artwork(note)
+    folio.replaceChildren(page)
     get('#reading-title').textContent=note.title
     get('.eyebrow').textContent='Day '+note.day+'  /  '+note.place
     get('#prose').replaceChildren(...note.paragraphs.map(text=>{
@@ -53,33 +58,61 @@ export function logbook(state,mask) {
     get('.reading').scrollTop=0
     dirty=true
   }
-  async function turn(step) {
-    if (changing) return
-    changing=true
+  async function flip(step) {
+    if(motion)await motion.done
+    if(closing)return
     const el=get('article')
     const opts={duration:155,easing:'ease-out'}
     await el.animate({opacity:[1,0]},opts).finished
     show(active+step)
     await el.animate({opacity:[0,1]},opts).finished
-    changing=false
+  }
+  function turn(step) {
+    if(!turning && !closing)turning=flip(step).finally(()=>{turning=null})
+    return turning
+  }
+  function travel(entering) {
+    if(!source)return mask(reader,entering)
+    motion=unfold(reader,source,entering,!source.shared || state.reduced)
+    return motion.done.then(()=>{motion=null})
   }
   async function open(i,button) {
     if (state.menu) return
     origin=button
+    const fromGrid=button===exhibits[i].button
+    source=fromGrid?{...exhibits[i],shared:!state.reduced}:null
+    reader.classList.toggle('from-right',fromGrid && i%2===1)
+    if(source?.shared)source.zoom=getComputedStyle(source.media).scale
     state.menu=true
     show(i)
     reader.showModal()
+    reader.scrollTop=get('.reading').scrollTop=0
     reader.append(cursor)
     get('#return').focus({preventScroll:true})
-    await mask(reader,true)
+    await travel(true)
   }
-  async function close(){
-    if(!reader.open) return
-    await mask(reader,false)
+  async function leave(){
+    if(motion){
+      motion.reverse()
+      await motion.done
+    }else{
+      if(turning)await turning
+      if(source?.shared && source.media.parentNode!==folio)folio.append(source.media)
+      await travel(false)
+    }
+    if(source?.shared)source.mount.prepend(source.media)
+    folio.replaceChildren()
     reader.close()
     document.body.append(cursor)
     state.menu=false
     origin.focus({preventScroll:true})
+    dirty=true
+    closing=null
+  }
+  function close(){
+    if(!reader.open)return
+    closing??=leave()
+    return closing
   }
   get('#earlier').onclick=()=>turn(-1)
   get('#later').onclick=()=>turn(1)
@@ -93,15 +126,21 @@ export function logbook(state,mask) {
   }
   function frame(time,visible) {
     if (!visible && !reader.open) return
-    if (!dirty && (state.reduced || time-last<45)) return
+    if (!dirty && (state.reduced || (!motion && time-last<45))) return
     const t=state.reduced?0:time/1000
     if (reader.open) {
       if (page instanceof HTMLCanvasElement) {
         fit(page,1050)
         drawStudy(page,notes[active].diagram,t)
       }
-    } else {
+      if (folio.childElementCount>1 && source.media instanceof HTMLCanvasElement) {
+        fit(source.media,1050)
+        drawStudy(source.media,source.note.diagram,t)
+      }
+    }
+    if (visible && (!reader.open || motion)) {
       exhibits.forEach(({button,media},i)=>{
+        if(media.parentNode===folio)return
         const rect=button.getBoundingClientRect()
         if(!state.reduced && (rect.top>innerHeight+90 || rect.bottom<0)) return
         const p=state.reduced?1:clamp((innerHeight-rect.top)/(innerHeight*.32),0,1)
@@ -111,12 +150,12 @@ export function logbook(state,mask) {
           drawStudy(media,notes[i].diagram,t)
         } else {
           const y=state.reduced?0:clamp((rect.top+rect.height*.5)/innerHeight-.5,-1,1)*7
-          media.style.translate='0 '+y+'%'
+          media.style.setProperty('--shift',y+'%')
         }
       })
     }
     dirty=false
     last=time
   }
-  return {open,close,frame,refresh:()=>{dirty=true}}
+  return {open,close,frame,refresh:()=>{motion?.finish();dirty=true}}
 }

@@ -1,5 +1,12 @@
 # 本地流程
 
+## 第七版
+Field notes 的三张照片、三幅实时曲线采用 Shared Element Transition：原位置保留尺寸，移动同一个媒体节点，根据缩略图位置、悬停比例、视差及页眉裁切衔接阅读版式。840ms 展开、620ms 收回的时间用于跨列宽和屏高的空间追踪，以及让题头和正文依次可读；提前关闭直接倒放，减动时 160ms 淡变。回位目标固定为最初入口，阅读中翻页不改路由。标签：Editorial / Asymmetric、Easing、Immersive。无新图片、依赖或服务。
+
+开发前清点 97 个用户候选，项目级目录不存在，按任务、输入输出、耦合度评分见 reports/skills-v7.csv。调用 redesign-existing-projects 98、frontend-design 97、design-taste-frontend 88 保持图文层级；motion-web 100 设计可逆的开合节奏；ui-ux-pro-max 86 对照移动和键盘；playwright 76 只用于开发期隔离组件的尺寸和静帧；tdd 67 用于可观测的开合、翻篇和减动边界，沿用项目已有 logbook 接口和独立预登记流程。imagegen 0。正式站使用 Vercel deployments-cicd 100、verification 77，核对原项目、域名和发布文件，分数沿用 reports/9c83da5/vercel-skills.csv。
+
+A 提交后按 SHA 保存静态、单元、覆盖率和构建清单；B 在 E:/Vibe/strata-b-qa/v7/plan-v7.md 预登记 F01–F24，留样 dc6ff57；C 独立审阅代码和测试证据。按用户确认，审核通过后仅更新现有正式站，不推送 GitHub。
+
 ## 第六版
 第 03 件 Liquid core 和第 13 件 Echoes 接入第 08 件的分阶段滚动。滚轮、纵滑、方向键、点选共用选中状态，着色器与降级绘制均由同一段 380ms 缓动驱动；减少动效时直接定位，保留文字淡变。到末阶段时提示反向回看，边界等待形变完成和新手势。保留横拖惯性、按住散开和底栏直接跳转，不改变其余展品的滚动模式。标签：Editorial / Asymmetric、Easing、Liquid、Immersive。无新增依赖和美术资产。
 
