@@ -120,10 +120,19 @@ export function createView(canvas, plates) {
     gl.viewport(0,0,canvas.width,canvas.height)
   }
 
-  function paint(position, m, time, reduced) {
+  function paint(position, m, time, reduced, exit=0) {
     const {first,t} = compose(position)
-    if (draw) draw(rect, first,t,m,time,reduced)
-    else {
+    if (draw) {
+      // Zoom the camera inside uFrame. Changing the CSS transform of the
+      // full-screen layer on unpin can stall the compositor on first use.
+      let crop=rect
+      if (!reduced && exit>0) {
+        const [x,y,w,h]=rect
+        const dz=.35*exit
+        crop=[x+dz*(x-.72),y+dz*(y-.46),w*(1+dz),h*(1+dz)]
+      }
+      draw(crop,first,t,m,time,reduced)
+    } else {
       plates.forEach((img,i) => {
         img.style.opacity = i === first ? '1' : i === first+1 ? String(t) : '0'
       })

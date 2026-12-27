@@ -8,7 +8,7 @@ import { pointerInput } from './input.js'
 
 const get = id => document.getElementById(id)
 const media = matchMedia('(prefers-reduced-motion: reduce)')
-const state = { target:0, position:0, reduced:media.matches, menu:false, seeking:false, radio:null, below:false }
+const state = { target:0, position:0, exit:0, reduced:media.matches, menu:false, seeking:false, radio:null, below:false }
 const ease = 'cubic-bezier(.2,.8,.2,1)'
 const format = i => '0' + (i+1)
 const stage = get('stage')
@@ -58,7 +58,7 @@ function label(i) {
 }
 
 const needle = /** @type {HTMLElement} */ (document.querySelector('.needle'))
-let changed = true
+let changed = true, paintedExit = 0
 function paint(time) {
   const { position, reduced } = state
   const {index,offset,visible} = compose(position)
@@ -73,7 +73,8 @@ function paint(time) {
     if (!state.seeking) scrub.value = String(position)
     changed = false
   }
-  view.paint(position,motion,time,reduced)
+  paintedExit = state.exit
+  view.paint(position,motion,time,reduced,paintedExit)
 }
 
 let last = 0, lastDraw = -100
@@ -88,7 +89,8 @@ function frame(now) {
   changed ||= state.position !== old || oldScan!==motion.spectrum
   motion.step(dt,state.reduced)
   updateCursor(dt)
-  const moving = changed || motion.drag || motion.yaw || motion.dispersion || motion.x !== motion.px || motion.y !== motion.py
+  const moving = changed || (!state.reduced && paintedExit!==state.exit) ||
+    motion.drag || motion.yaw || motion.dispersion || motion.x !== motion.px || motion.y !== motion.py
   if (inView && (moving || (!state.menu && !state.reduced && now-lastDraw >= 40))) {
     paint(now/1000)
     lastDraw = now
@@ -107,6 +109,7 @@ async function mask(el, entering) {
 
 function jump(index) {
   scroll.go(index,true)
+  state.exit=0
   changed = true
   paint(performance.now()/1000)
 }

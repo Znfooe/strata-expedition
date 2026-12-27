@@ -57,6 +57,24 @@ test('binds three plates once, sends the camera state and limits resolution', ()
   expect(gl.texImage2D).toHaveBeenCalledTimes(3)
 })
 
+test('the final push is a reversible WebGL crop, not a scaled compositor surface',()=>{
+  const {canvas,plates,gl}=fixture()
+  const view=createView(canvas,plates)
+  const motion=new Motion()
+  function crop(exit,reduced=false) {
+    view.paint(2,motion,10,reduced,exit)
+    return gl.uniform4fv.mock.calls.at(-1)[1]
+  }
+  const original=crop(0)
+  const [x,y,w,h]=crop(.5)
+  expect(w/original[2]).toBeCloseTo(1.175)
+  expect(h/original[3]).toBeCloseTo(1.175)
+  expect((.72-x)/w).toBeCloseTo((.72-original[0])/original[2])
+  expect((.46-y)/h).toBeCloseTo((.46-original[1])/original[3])
+  expect(crop(1,true)).toEqual(original)
+  expect(crop(0)).toEqual(original)
+})
+
 test('lost context uses blended still plates, restoration creates fresh textures', () => {
   const {canvas,plates,gl} = fixture()
   const view = createView(canvas,plates)

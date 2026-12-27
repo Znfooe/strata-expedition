@@ -28,6 +28,7 @@ export function expedition(state,mask,scroll,active) {
       return {visible:r.top<h && r.bottom>0,top:r.top}
     }
     const exit=clamp((pos-scroll.end)/h,0,1)
+    state.exit=exit
     const areas=routes.map(measure)
     const region=areas.reduce((acc,v,i)=>v.top<h*.23?i:acc,0)
     state.below=region>0

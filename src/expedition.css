@@ -29,7 +29,7 @@
 #mast.scrolled { padding-block:max(1.7vh,env(safe-area-inset-top)) 1.7vh; background:var(--space); color:white; }
 #mast[data-region=notes] { color:var(--ink); background:#e8eaeb; }
 #stage { background:var(--space); outline:none; }
-#stage .world { transform-origin:72% 46%; transform:scale(calc(1 + var(--exit,0)*.35)); opacity:calc(1 - var(--exit,0)); }
+#stage .world { opacity:calc(1 - var(--exit,0)); }
 #stage nav { opacity:calc(1 - var(--exit,0)*2); }
 .chapter { top:40%; }
 .chapter h1 {
@@ -254,7 +254,6 @@ footer .icon { transform:rotate(-90deg); }
   #reading-title { font-size:34px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  #stage .world { transform:none; }
   .chapter h1 { scale:1; font-weight:550; }
   #mast { transition:color .2s ease-out,background-color .2s ease-out; }
   .routes button::after,.bodies button::after,.destinations button::after { transform:none; opacity:0; }
