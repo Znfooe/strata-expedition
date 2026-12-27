@@ -25,7 +25,7 @@ export function pointerInput(world, cursor, m, state) {
     if (x === undefined) { x = tx; y = ty }
     root.classList.add('custom')
     const over = e.target.closest?.('button, input')
-    const inGlobe = !over && !state.menu && (e.target.closest?.('#orbit') ||
+    const inGlobe = !over && !state.menu && (e.target.closest?.('#orbit,#sculpture') ||
       (!state.below && tx > .52*w && ty > h*.16 && ty < h*.65))
     cursor.className = dragging ? 'down' : over ? 'over' : inGlobe ? 'grab' : ''
   }

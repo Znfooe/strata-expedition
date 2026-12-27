@@ -1,13 +1,14 @@
 # STRATA
 
-STRATA 2：登顶 Ascent、潮涌 Surge、暗影 Umbra 是开篇。接下来可探索天体图鉴、六篇手记与信号接收机。主景不含实心红日。文字、界面、GLSL 和原始场景分离，后续录制可以保留或隐藏界面。
+STRATA 3 是一个 20 幕的交互远征站。前四区共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），新增 16 个展区共 63 项（15 × 4 个观测条目、3 种点云形态），合计 78 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
 
 ## 玩法
 
-1. Journey：鼠标横拖，滚轮连续推进或拖动底部时间尺；没有强制吸附，停在过渡中也能反向。Spectral view 切换等高伪色扫描，Read field note 打开当幕手记。第三幕左下角可进入图鉴。
+1. Journey：Play flight 沿原滚动路径自动穿过 Whiteout 冰晶隧道与 Freefall 引力涡旋，Pause / Resume 暂停或继续，手动滚动接管。可水平拖拽，或沿底部时间尺来回寻帧，不自动吸附。Spectral view 切换光谱，Read field note 阅读手记。减少动效时关闭自动飞行，渐变换幕。
 2. Atlas：切换 Aurelia、Nivalis、Umbra，看由程序实时着色的风暴、冰裂纹与吸积盘。拖动旋转，± 调整 0.6 至 1.4 倍；聚焦星球后也可以用方向键。无 WebGL 时回退风景局部示意。
 3. Field notes：打开任一条目，左右键翻页，Esc 关闭。三篇远征影像与三篇动态曲线研究交错展开。手记里的三个频点用于最后的接收器。
-4. Receiver：拖动调谐标尺，或点 Seek signal 查找。信号改变等幅线山脊与实时滤波噪声，解锁三条文字消息后，在页脚读到最终日志。只在当前页面计数，不读取麦克风，不请求外部音频。
+4. Receiver：拖动调谐标尺或点 Seek signal 解锁三条消息和接收器下方的最终日志。仅当前页面计数，无需麦克风权限。
+5. Exhibits：从顶部直达展厅，或开 Index 选任一幕。按顺序是波形记忆、地壳切片、液态金属、引力排字、未寄出的信、食相仪、空间航道、微观培养皿、机械翻牌、光学碎片、流场、双频地平线、日光百叶、干涉纹、失落星图及 Echoes。各幕有独立交互和文本；Echoes 按住画布散开、横拖旋转、松手聚合，也可用 Disperse / Reassemble 按钮。
 
 ## 本地运行
 
@@ -32,7 +33,8 @@ npm run dev
 
 - 视觉基调：Asymmetric / Editorial，Immersive / Art-directed。纸灰 #dce1e7、岩黑 #101318、信号橙 #ff6419、白 #fff；Geist 可变字体与 IBM Plex Mono 本地提供。图形标志为定制山脊。箭头和鼠标采用 Tabler Outline 路径，许可证随包；菜单线与反馈用 CSS。避免引入外部图标服务。
 - src/motion.js：角速度、阻尼弹簧、速度衰减与取景。src/input.js：指针捕获与跟随。src/scroll.js：ScrollTrigger 钉住舞台，原生滚动是相机、转场、标题和刻度尺的共同进度源。
-- src/render.js 和 src/world.frag：全屏 WebGL 三角形；基于 2D 风景底片重投影的 2.5D 镜头，不是完整建模。通过针孔射线、球面投影与近景深度差实现视差、水平旋转。色散根据移动速度衰减为零，滚动按曲面波前换景。画布上限约 210 万像素，WebGL 不可用时走静态叠化。统一的连续进度每绘制帧最多变化 0.035 幕，目录选取与跨首尾操作仅在遮罩下重定位。
+- src/render.js、src/terrain.glsl 与 src/world.frag：双遍 WebGL。先用确定性噪声在离屏帧缓冲渲染山脊、冰海、沙丘、行者和三种天体，再以视差镜头、光谱、速度色散和 src/passage.glsl 的两个极坐标隧道合成。WebGL 首屏不上传照片。保留原有 WebP 供索引、手记、社交封面及无 WebGL 降级。连续滚动每次镜头推进不超过 0.035 幕，跨区和首尾选择在遮罩下重定位。
+- src/exhibits.js、src/phenomena.js 按视区调度十六个展区的实时画面，src/prints.js 绘制矢量场、航道和星图，src/alloy.frag 用距离场渲染液滴，src/sculpture.js 以同一组 63,360 个顶点在三种拓扑间映射，无 WebGL 时降采样至 12,288 个点。
 - src/atlas.js 与 src/orbits.frag：正常渲染仅输入算法生成的 256² 噪声查找表和姿态参数，不采样照片。src/instruments.js 绘制三种动态曲线及调谐地形。src/archive.js 保存原创虚构手记和观测参数，不是天文测量数据。
 - src/main.js：预加载、字幕、目录、遮罩、焦点与音效；src/audio.js 合成两层带通风噪。Mask / Clip Transition 为 370ms，滚动时长随用户手势，非手势跨幕推进给足镜头移动时间。系统减少动效时关闭镜头、色散、惯性、自定义光标及 CSS 位移动画，保留淡变。
 - [美术提示词](docs/artwork.md) · [技能和流程](docs/workflow.md)

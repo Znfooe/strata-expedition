@@ -1,0 +1,209 @@
+.station.phenomenon {
+  --pad: 5vw;
+  --roof: max(94px,12svh);
+  --floor: max(28px,6svh);
+  --face: clamp(54px,min(7.4vw,12svh),160px);
+  --body: clamp(15px,1.18vw,23px);
+  --caption: clamp(11px,.89vw,16px);
+  position:relative;
+  display:block;
+  height:max(690px,100svh);
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff;
+  outline:none;
+  font:500 var(--body)/1.42 Geist,Arial,sans-serif;
+  padding:0;
+}
+.phenomenon :where(canvas,h2,.ph-options,.ph-reading,.ph-guide) {
+  margin:0;
+  position:absolute;
+  inset:auto;
+}
+.phenomenon canvas {
+  cursor:crosshair;
+  touch-action:pan-y pinch-zoom;
+  display:block;
+}
+.phenomenon canvas:focus-visible { outline:2px dashed currentColor; outline-offset:-6px; }
+.phenomenon :is(h2,.ph-guide,.ph-reading) { pointer-events:none; }
+.phenomenon h2 {
+  font:560 var(--face)/.92 Geist,Arial,sans-serif;
+  letter-spacing:-.07em;
+  left:var(--pad);
+  top:var(--roof);
+}
+.phenomenon .ph-reading {
+  width:min(27vw,26em);
+  left:var(--pad);
+  bottom:calc(var(--floor) + 84px);
+}
+.phenomenon h3 { font:540 1.52em/1.06 Geist,Arial,sans-serif; letter-spacing:-.047em; margin:0 0 .5em; }
+.phenomenon p { font:inherit; letter-spacing:-.017em; margin:0; }
+.phenomenon .ph-guide {
+  right:var(--pad);
+  bottom:var(--floor);
+  font:500 var(--caption)/1.4 Plex,monospace;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.phenomenon .ph-options {
+  left:var(--pad);
+  bottom:var(--floor);
+  display:flex;
+  gap:.1em;
+  counter-reset:choice;
+}
+.phenomenon button {
+  appearance:none;
+  position:relative;
+  counter-increment:choice;
+  background:none;
+  color:inherit;
+  border:none;
+  min-width:44px;
+  min-height:44px;
+  padding:.35em .83em;
+  font:500 var(--body)/1.1 Geist,Arial,sans-serif;
+  letter-spacing:-.02em;
+  transition:color .2s ease-out,background-color .2s ease-out;
+}
+.phenomenon button:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.25em; }
+.phenomenon button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+
+/* Survey print — stagger the labels against the contour grid. */
+.station.phenomenon:where(#relief) { background:#0939c1; color:#e4f5ff; }
+.station.phenomenon:where(#relief) canvas { top:var(--roof); right:1%; width:68%; height:76%; }
+.station.phenomenon:where(#relief) h2 { width:4.1em; font-weight:650; top:calc(var(--roof) + 4%); }
+.station.phenomenon:where(#relief) h2::after {
+  content:'';
+  display:block;
+  height:9px;
+  width:.93em;
+  margin-top:.25em;
+  background:#fffa61;
+}
+.station.phenomenon:where(#relief) .ph-options { border:1px solid; }
+.station.phenomenon:where(#relief) button { font:500 var(--caption)/1.2 Plex,monospace; padding-inline:1.42em; text-transform:uppercase; }
+.station.phenomenon:where(#relief) button[aria-pressed=true] { background:#fffa61; color:#062c99; }
+.station.phenomenon:where(#relief) .ph-guide { color:#fffa61; }
+
+/* A typesetter's sheet with a movable lens. */
+.station.phenomenon:where(#deflection) { background:#fafaf7; color:#111; }
+.station.phenomenon:where(#deflection) canvas { top:calc(var(--roof) + 58px); left:2%; width:96%; height:50%; }
+.station.phenomenon:where(#deflection) h2 { font-size:1.65em; letter-spacing:-.05em; }
+.station.phenomenon:where(#deflection) .ph-guide { top:var(--roof); bottom:auto; color:#ae3213; }
+.station.phenomenon:where(#deflection) .ph-reading { bottom:var(--floor); left:auto; right:var(--pad); width:min(42vw,37em); }
+.station.phenomenon:where(#deflection) button { font-weight:760; text-transform:uppercase; font-size:1.35em; letter-spacing:-.055em; padding-inline:.58em; }
+.station.phenomenon:where(#deflection) button[aria-pressed=true] { color:white; background:black; }
+
+/* An engraved dial, with four stops in the margin. */
+.station.phenomenon:where(#syzygy) { background:#12110f; color:#eddcb6; }
+.station.phenomenon:where(#syzygy) canvas { width:54%; height:82%; left:25%; top:13%; cursor:ew-resize; }
+.station.phenomenon:where(#syzygy) h2 { font:italic 400 calc(var(--face)*.86)/.91 Georgia,serif; width:3.9em; letter-spacing:-.052em; }
+.station.phenomenon:where(#syzygy) .ph-options { left:auto; right:var(--pad); flex-direction:column; bottom:45%; transform:translateY(50%); gap:10px; }
+.station.phenomenon:where(#syzygy) button {
+  font:400 1.32em/1 Georgia,serif;
+  width:2.64em;
+  height:2.64em;
+  border:1px solid #d5b88173;
+  border-radius:50%;
+}
+.station.phenomenon:where(#syzygy) button[aria-pressed=true] { background:#ecc375; color:#191202; }
+.station.phenomenon:where(#syzygy) .ph-reading { width:22%; bottom:var(--floor); }
+.station.phenomenon:where(#syzygy) h3 { font-family:Georgia,serif; font-weight:400; }
+
+/* A specimen offsets its taxonomic record. */
+.station.phenomenon:where(#culture) { background:#071006; color:#d6fc71; }
+.station.phenomenon:where(#culture) canvas { left:1%; top:12%; width:56%; height:84%; }
+.station.phenomenon:where(#culture) h2 { left:59%; width:4.3em; top:18%; font-size:calc(var(--face)*.82); }
+.station.phenomenon:where(#culture) .ph-reading { left:59%; top:51%; bottom:auto; width:34%; color:#d8e8cc; }
+.station.phenomenon:where(#culture) h3 { font:italic 400 1.86em/1.05 Georgia,serif; color:#d6fc71; }
+.station.phenomenon:where(#culture) .ph-options { left:59%; bottom:13%; border-top:1px solid #d6fc7155; }
+.station.phenomenon:where(#culture) button { padding:.1em .8em; font:500 var(--caption)/1.2 Plex,monospace; }
+.station.phenomenon:where(#culture) button[aria-pressed=true] { box-shadow:inset 0 3px #d6fc71; color:white; }
+.station.phenomenon:where(#culture) .ph-guide { right:auto; left:var(--pad); color:#a0b878; }
+
+/* An exploded optical assembly over cold paper. */
+.station.phenomenon:where(#prism) { color:#112034; background:#e4ecf1; }
+.station.phenomenon:where(#prism) canvas { top:7%; height:90%; left:26%; width:74%; cursor:ew-resize; }
+.station.phenomenon:where(#prism) h2 {
+  top:calc(var(--roof) + 6.5%); width:4.45em; font-size:calc(var(--face)*1.04); font-weight:400;
+  letter-spacing:-.075em; transform:rotate(-8deg); transform-origin:0 50%;
+}
+.station.phenomenon:where(#prism) .ph-options { flex-direction:column; width:16%; bottom:31%; gap:0; }
+.station.phenomenon:where(#prism) button { justify-content:space-between; border-top:1px solid #11203457; padding-inline:0; }
+.station.phenomenon:where(#prism) button::before { content:counter(choice,decimal-leading-zero); font:500 var(--caption)/1.2 Plex,monospace; }
+.station.phenomenon:where(#prism) button[aria-pressed=true] { color:#0754d7; border-top:2px solid; }
+.station.phenomenon:where(#prism) .ph-reading { bottom:var(--floor); width:30%; }
+
+/* Thermal panorama. The same silhouette continues under the divider. */
+.station.phenomenon:where(#horizon) { background:#090f1c; }
+.station.phenomenon:where(#horizon) canvas { top:var(--roof); width:100%; height:calc(100% - var(--roof)); cursor:col-resize; }
+.station.phenomenon:where(#horizon) h2 { top:calc(var(--roof) + 3.5%); font-size:calc(var(--face)*.72); letter-spacing:-.055em; }
+.station.phenomenon:where(#horizon) .ph-reading { bottom:var(--floor); width:min(35%,34em); }
+.station.phenomenon:where(#horizon) .ph-guide { bottom:auto; top:calc(var(--roof) + 4.4%); }
+.station.phenomenon:where(#horizon) .ph-options { left:auto; right:var(--pad); gap:.55em; }
+.station.phenomenon:where(#horizon) button { border-radius:3em; border:1px solid #fff7; }
+.station.phenomenon:where(#horizon) button[aria-pressed=true] { color:#051331; background:white; }
+
+/* Kinetic print: an oversized field cut by the paper edge. */
+.station.phenomenon:where(#moire) { color:#101010; background:#fff; }
+.station.phenomenon:where(#moire) canvas { width:64%; height:calc(100% - var(--roof)); top:var(--roof); right:0; border-radius:50% 0 0 50%; }
+.station.phenomenon:where(#moire) h2 { text-transform:uppercase; color:#e52c0b; font-size:calc(var(--face)*.78); font-weight:850; letter-spacing:-.075em; background:white; padding-right:.18em; }
+.station.phenomenon:where(#moire) .ph-options { flex-direction:column; bottom:36%; }
+.station.phenomenon:where(#moire) button { font-size:1.7em; font-weight:670; letter-spacing:-.065em; justify-content:start; padding:.12em 0; }
+.station.phenomenon:where(#moire) button[aria-pressed=true] { color:#e52c0b; text-decoration:line-through; }
+.station.phenomenon:where(#moire) .ph-reading { bottom:var(--floor); }
+.station.phenomenon:where(#moire) .ph-guide { color:#101010; background:white; padding:6px; }
+
+@media (max-width:850px) {
+  .station.phenomenon {
+    --face:clamp(36px,9.8vw,58px);
+    --body:clamp(14px,2.5vw,17px);
+    --caption:11px;
+    --floor:24px;
+    --roof:90px;
+    height:max(656px,100svh);
+  }
+  .station.phenomenon h2 {
+    left:var(--pad); top:var(--roof); width:auto; font-size:var(--face);
+    white-space:nowrap;
+  }
+  .station.phenomenon canvas {
+    width:100%; height:calc(100% - 410px); inset:157px auto auto 0;
+  }
+  .station.phenomenon .ph-reading {
+    left:var(--pad); bottom:calc(var(--floor) + 65px); top:auto; width:90%;
+  }
+  .phenomenon h3 { font-size:1.4em; margin-bottom:.34em; }
+  .station.phenomenon .ph-guide {
+    top:auto; bottom:226px; left:var(--pad); width:max-content; padding:0;
+  }
+  .station.phenomenon .ph-options {
+    left:var(--pad); bottom:var(--floor); width:90%; flex-direction:row;
+    justify-content:space-between; transform:none; gap:0;
+  }
+  .station.phenomenon button { flex:1; font-size:clamp(12px,3.5vw,16px); padding:0 .25em; justify-content:center; }
+  #relief.phenomenon h2::after,#prism.phenomenon button::before { display:none; }
+  #relief.phenomenon.station button { font-size:clamp(10px,3vw,14px); }
+  #deflection.phenomenon h2 { font-size:1.68em; }
+  #deflection.phenomenon .ph-guide { left:auto; right:var(--pad); top:98px; bottom:auto; }
+  #deflection.phenomenon canvas { top:134px; height:calc(100% - 344px); }
+  #syzygy.phenomenon h2 { left:0; width:100%; text-align:center; }
+  #syzygy.phenomenon .ph-guide { left:50%; transform:translateX(-50%); }
+  #syzygy.phenomenon.station button { flex:none; width:44px; height:44px; font-size:17px; }
+  #culture.phenomenon h2 { left:auto; right:var(--pad); }
+  #culture.phenomenon .ph-options { bottom:164px; }
+  #culture.phenomenon .ph-reading { bottom:var(--floor); }
+  #prism.phenomenon h2 { top:100px; transform:rotate(-4deg); transform-origin:50%; }
+  #prism.phenomenon .ph-guide { left:auto; right:var(--pad); }
+  #horizon.station.phenomenon canvas { top:148px; height:calc(100% - 349px); }
+  #horizon.station.phenomenon button { border:none; }
+  #moire.station.phenomenon h2 { top:104px; font-size:calc(var(--face)*1.07); }
+  #moire.station.phenomenon canvas { top:131px; height:calc(100% - 384px); border-radius:0; }
+  #moire.station.phenomenon button { font-size:1.27em; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .phenomenon button { transition:none; }
+}

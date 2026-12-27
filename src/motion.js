@@ -17,7 +17,7 @@ export function compose(position) {
   const t = position - first
   const index = Math.round(position)
   const offset = position - index
-  const alpha = clamp((.48 - Math.abs(offset)) / .25, 0, 1)
+  const alpha = clamp((.281 - Math.abs(offset)) / .205, 0, 1)
   return { first, t, index, offset, visible: alpha * alpha * (3 - 2 * alpha) }
 }
 

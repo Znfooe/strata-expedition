@@ -7,12 +7,12 @@ export const chapters = [
   {
     name: 'Surge', image: '/surge.webp',
     story: 'The moon cracked open. By morning,\nthe tide had swallowed the trail.',
-    alt: 'A wave breaks beneath a fractured ice moon as the traveler stands on the shore.'
+    alt: 'A fractured ice moon lights up a moving ocean beneath the traveler.'
   },
   {
     name: 'Umbra', image: '/umbra.webp',
     story: 'I followed my footprints to the place\nwhere light bends back on itself.',
-    alt: 'Footprints cross a dune toward a black hole surrounded by arcs of golden light.'
+    alt: 'A traveler above bright dunes, facing a black hole surrounded by arcs of golden light.'
   }
 ]
 

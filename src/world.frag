@@ -4,7 +4,7 @@ uniform sampler2D uA, uB;
 uniform vec4 uFrame;
 uniform vec2 uPointer;
 uniform float uChapter, uTravel, uYaw, uClock, uDispersion, uMotion;
-uniform float uScan;
+uniform float uScan, uAspect;
 
 const vec2 film = vec2(1.77778,1.);
 vec2 focus(float id) {
@@ -50,8 +50,8 @@ vec2 project(vec2 uv, float id, float forward) {
     float orbit = weight*(.23*uYaw + .08*sin(uClock*.7)*uMotion);
     st += vec2(-q.y, q.x*.28)*orbit/film;
   }
-  // The portrait sky is mirrored in a narrow clear strip above the horizon.
-  if (st.y < 0.) st.y = abs(mod(-st.y+.055,.11)-.055);
+  // The top of the film is a clear atmospheric band for tall screens.
+  st.y=max(0.,st.y);
   return st;
 }
 
@@ -90,48 +90,73 @@ vec3 spectral(vec3 col) {
   return mix(col,field,mix(uScan,smoothstep(-.09,.09,edge),uMotion)) + vec3(.15,.42,.64)*exp(-abs(edge)*95.)*uMotion;
 }
 
+// @passage
+
 void main() {
-  vec2 ray = (vUv - uPointer*.5 - .5) / uFrame.zw;
-  vec2 radius = ray * film;
-  float r = length(radius);
-  float pull = (.11 * uDispersion + .22*abs(uYaw))*exp(-26.*r*r);
-  vec2 uv = (vUv - uFrame.xy) / uFrame.zw - pull*ray;
-  float t = uTravel;
-  vec2 q = (uv - focus(uChapter)) * film;
-  float d = length(q);
-  // A curved wavefront wipes outward from the planet. A small refraction
-  // at the front of the wave hides the seam rather than cutting frames.
-  float filament = sin(12.*q.x+sin(q.y*17.))*sin(12.*q.y-t*7.);
-  float wave = .37 + .25*smoothstep(0.,1.42,d) + .034*filament;
-  float mixAmount = mix(smoothstep(.12,.88,t),smoothstep(wave-.21,wave+.21,t),uMotion);
-  float lens = mixAmount*(1.-mixAmount)*uMotion;
-  vec2 bend = (q/film) * lens * .39 + vec2(-q.y,q.x) * lens*.052;
-  float spread = uDispersion * .008;
-  vec3 col = vec3(0.);
-  if (mixAmount < 1.) {
-    vec2 a = project(uv,uChapter,smoothstep(0.,.86,t)*uMotion);
-    col = plate(uA,a-bend,spread);
+  vec2 point=vUv-.5-uPointer*.5;
+  float cursor=length(point*vec2(uAspect,1.));
+  float pull = (.12*uDispersion + .27*abs(uYaw))*exp(-26.*cursor*cursor);
+  vec2 uv=(vUv-uFrame.xy-pull*point)/uFrame.zw;
+  float t=uTravel;
+  float side=step(.5,t);
+  float stage=uChapter+side;
+  float leg=min(t,1.-t);
+  float dive=smoothstep(.0,.49,leg)*uMotion;
+  float through=smoothstep(.105,.421,leg)*uMotion;
+  vec2 shape=vec2(uAspect,1.);
+  vec2 anchor=uFrame.xy+focus(stage)*uFrame.zw;
+  vec2 center=mix(anchor,vec2(.5),smoothstep(.025,.45,leg));
+  float phase=t-.5;
+  center+=dive*(vec2(sin(phase*9.),sin(phase*13.))*.084+uPointer*.036);
+  vec2 q=(vUv-center)*shape;
+  float distanceFromEye=length(q);
+  float angle=atan(q.y,q.x);
+  float ripple=sin(angle*8.+dive*8.+distanceFromEye*4.)*.032+.022*sin(5.*angle-t*26.);
+  float rim=mix(-.21,length(shape)*.75+.11,through)-distanceFromEye+ripple;
+  float portal=smoothstep(-.14,.14,rim);
+  float shear=portal*(1.-portal);
+  float direction=mix(-1.,1.,step(.5,uChapter));
+  float roll=direction*(dive*1.43+.47*shear)*(1.-side*2.);
+  vec2 lens=turn(roll)*q;
+  lens*=1.-.62*dive-.33*shear;
+  vec2 sceneUV=uv+((lens-q)/shape)/uFrame.zw;
+  float spread=uDispersion*.010;
+  vec3 col=vec3(0.);
+  if(portal<1.) {
+    if(uMotion<.5) {
+      col=mix(plate(uA,project(uv,uChapter,0.),0.),
+              plate(uB,project(uv,uChapter+1.,0.),0.),smoothstep(.12,.88,t));
+    } else {
+      float push=dive*.56;
+      vec2 source=flutter(project(sceneUV,stage,push),stage);
+      float shift=spread+shear*.044;
+      if(side<.5) col=plate(uA,source,shift);
+      else col=plate(uB,source,shift);
+    }
   }
-  if (mixAmount > 0.) {
-    vec2 b = project(uv,uChapter+1.,.6*(1.-smoothstep(.10,1.,t))*uMotion);
-    col = mix(col,plate(uB,b-bend*.4,spread),mixAmount);
+  if(portal>0.) {
+    float spin=direction*(phase*5.7+.13*sin(uClock*.39));
+    vec2 tunnel=turn(spin+uYaw*.62)*q;
+    tunnel*=.79+.32*through;
+    vec3 medium;
+    if(uChapter<.5) medium=fracture(tunnel,t);
+    else medium=maelstrom(tunnel,t);
+    float dust=streaks(tunnel,3.*t+.12*uClock);
+    vec3 tint=uChapter<.5 ? vec3(.45,.83,1.) : vec3(1.,.65,.28);
+    col=mix(col,medium,portal);
+    col+=tint*(dust*portal+shear*(.32+.95*pow(.5+.5*cos(rim*176.),8.)));
   }
-  if (lens > .0) {
-    float ridge = d*131. + filament*3. - t*32.;
-    float trace = pow(.5+.5*sin(ridge),7.);
-    float front = 1.-smoothstep(.01,.15,abs(wave-t));
-    col += vec3(.55,.69,.85) * lens * front * (trace*.63+.32);
+  if(uMotion>.5) {
+    float current=uChapter+t;
+    vec3 tint=mix(vec3(.82,.95,1.),vec3(1.,.57,.21),smoothstep(1.,2.,current));
+    vec2 drift=(uv+uPointer*.045)*vec2(45.,34.)-uClock*vec2(1.15,-.65);
+    float seed=hash(floor(drift));
+    vec2 flake=fract(drift)-.5+.23*cos(vec2(7.,13.)*seed+uClock);
+    float dust=(1.-smoothstep(.005,.056,length(flake*vec2(.56,1.35))))*step(.78,seed);
+    col+=tint*dust*smoothstep(.32,.74,uv.y)*.64*(1.-portal);
+    float wake=exp(-abs(cursor-.077-.073*uDispersion)*82.);
+    col+=vec3(.21,.52,.8)*wake*uDispersion*.47;
   }
-  if (uMotion > .0 && uv.y>.35) {
-    // Wind over the ridge, spray at the waterline, sand on the last dune.
-    float current = uChapter + t;
-    vec2 drift = (uv+uPointer*.035)*vec2(41.,31.) - uClock*vec2(1.25,-.58);
-    float seed = hash(floor(drift));
-    vec2 flake = fract(drift)-.5+.25*cos(vec2(7.,13.)*seed+uClock);
-    float dust = (1.-smoothstep(.005,.047,length(flake*vec2(.64,1.35))))*step(.81,seed);
-    vec3 tint = mix(vec3(.8,.93,1.),vec3(1.,.59,.2),smoothstep(1.,2.,current));
-    col += dust*tint*smoothstep(.35,.78,uv.y)*.6;
-  }
-  if (uScan > .0) col = spectral(col);
-  gl_FragColor = vec4(col,1.);
+  if(uScan>0.) col=spectral(col);
+  gl_FragColor=vec4(col,1.);
 }

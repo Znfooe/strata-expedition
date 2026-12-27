@@ -5,6 +5,7 @@ import { expedition } from './expedition.js'
 import { createView } from './render.js'
 import { createScroll } from './scroll.js'
 import { pointerInput } from './input.js'
+import { flight } from './flight.js'
 
 const get = id => document.getElementById(id)
 const media = matchMedia('(prefers-reduced-motion: reduce)')
@@ -31,7 +32,7 @@ const sound = get('sound')
 const motion = new Motion()
 const air = createAir()
 let active = -1, busy = false, audible = false, scroll, view, updateCursor, opening, sections
-let spectral=false
+let spectral=false, camera
 
 const entries = chapters.map(({ image, name },i) => {
   const entry = document.createElement('button')
@@ -47,8 +48,9 @@ document.querySelector('.ticks').innerHTML = '<i></i>'.repeat(51)
 function label(i) {
   const data = chapters[i]
   active = i
+  stage.dataset.scene=String(i)
   get('number').textContent = format(i)
-  document.querySelector('h1').textContent = data.name
+  camera.word(data.name)
   get('story').textContent = data.story
   world.setAttribute('aria-label',data.alt)
   entries.forEach((el,j) => el.toggleAttribute('aria-current',j===i))
@@ -64,11 +66,12 @@ function paint(time) {
   const {index,offset,visible} = compose(position)
   if (active !== index) label(index)
   if (changed) {
+    camera.paint(position,reduced)
     chapter.style.opacity = String(visible)
-    world.style.setProperty('--dusk',String(Math.max(0, position-1)))
+    world.style.setProperty('--dusk',String(Math.max(0, position-1)*visible))
     chapter.style.translate = reduced ? 'none' : '0 '+(-offset*13)+'vh'
     chapter.style.setProperty('--reveal',String(visible))
-    get('read').inert=visible<.25
+    chapter.inert=visible<.25
     needle.style.left = position*50+'%'
     if (!state.seeking) scrub.value = String(position)
     changed = false
@@ -81,6 +84,7 @@ let last = 0, lastDraw = -100
 function frame(now) {
   const dt = Math.max(0,Math.min(.08,(now-last)/1000))
   last = now
+  camera.drive(dt)
   if(!state.menu) scroll.drive(dt)
   const inView=sections.frame(now,dt)
   const old = state.position, oldScan=motion.spectrum
@@ -265,6 +269,7 @@ async function start() {
   }
   updateCursor = pointerInput(world,cursor,motion,state)
   scroll = createScroll(stage,state)
+  camera=flight(state,scroll)
   sections = expedition(state,mask,scroll,()=>active)
   await sections.warm()
   media.addEventListener('change', () => {

@@ -9,6 +9,9 @@ function fixture() {
   Object.defineProperties(root,{ clientWidth:{value:2000}, clientHeight:{value:1250} })
   const plates = [0,1,2].map(() => ({ naturalWidth:1672, style:{} }))
   const gl = {
+    createFramebuffer:vi.fn(()=>({})),bindFramebuffer:vi.fn(),framebufferTexture2D:vi.fn(),
+    FRAMEBUFFER_COMPLETE:1,checkFramebufferStatus:vi.fn(()=>1),
+    drawingBufferWidth:1800,drawingBufferHeight:1000,
     getProgramParameter:vi.fn(()=>true), getShaderParameter:vi.fn(()=>true),
     getUniformLocation:(_,name)=>name, createShader:vi.fn(), shaderSource:vi.fn(), compileShader:vi.fn(),
     createProgram:vi.fn(), linkProgram:vi.fn(), attachShader:vi.fn(), deleteShader:vi.fn(),
@@ -38,10 +41,10 @@ test('parallel compilation yields without a blocking status read; slow or absent
   expect(gl.useProgram).toHaveBeenCalledTimes(2)
 })
 
-test('binds three plates once, sends the camera state and limits resolution', () => {
+test('the landscape pass uses only procedural noise and three empty GPU render targets, never image uploads', () => {
   const {canvas,plates,gl} = fixture()
   const view = createView(canvas,plates)
-  expect(gl.texImage2D).toHaveBeenCalledTimes(3)
+  expect(gl.texImage2D.mock.calls.map(args=>args.at(-1))).toEqual([expect.any(Uint8Array),null,null,null])
   expect(canvas.width*canvas.height).toBeLessThanOrEqual(2500000)
   const m = new Motion()
   Object.assign(m,{x:.7,y:-.38,dispersion:.86,yaw:.4})
@@ -51,10 +54,11 @@ test('binds three plates once, sends the camera state and limits resolution', ()
   expect(gl.uniform1f).toHaveBeenCalledWith('uTravel',.25)
   expect(gl.uniform1f).toHaveBeenCalledWith('uChapter',1)
   expect(gl.uniform1f).toHaveBeenCalledWith('uYaw',.4)
-  expect(gl.drawArrays).toHaveBeenCalledTimes(1)
+  expect(gl.drawArrays).toHaveBeenCalledTimes(2)
+  expect(gl.uniform1f).toHaveBeenCalledWith('uBody',1)
   view.paint(0,m,10,true)
   expect(gl.uniform1f).toHaveBeenCalledWith('uMotion',0)
-  expect(gl.texImage2D).toHaveBeenCalledTimes(3)
+  expect(gl.texImage2D).toHaveBeenCalledTimes(4)
 })
 
 test('the final push is a reversible WebGL crop, not a scaled compositor surface',()=>{
@@ -87,15 +91,15 @@ test('lost context uses blended still plates, restoration creates fresh textures
   expect(Number(plates[2].style.opacity)).toBeCloseTo(.4)
   canvas.dispatchEvent(new Event('webglcontextrestored'))
   expect(canvas.hidden).toBe(false)
-  expect(gl.texImage2D).toHaveBeenCalledTimes(6)
+  expect(gl.texImage2D).toHaveBeenCalledTimes(8)
 })
 
-test.each(['unsupported','compile','link','missing image'])('fallback: %s', reason => {
+test.each(['unsupported','compile','link','incomplete target'])('fallback: %s', reason => {
   const {canvas,plates,gl} = fixture()
   if (reason==='unsupported') canvas.getContext = () => null
   if (reason==='compile') gl.getShaderParameter.mockReturnValue(false)
   if (reason==='link') gl.getProgramParameter.mockReturnValue(false)
-  if (reason==='missing image') plates[0].naturalWidth = 0
+  if (reason==='incomplete target') gl.checkFramebufferStatus.mockReturnValue(0)
   const warn = vi.spyOn(console,'warn').mockImplementation(()=>{})
   createView(canvas,plates).paint(2,new Motion(),0,false)
   expect(canvas.hidden).toBe(true)

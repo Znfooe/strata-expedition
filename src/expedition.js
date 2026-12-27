@@ -2,6 +2,7 @@ import { createAtlas } from './atlas.js'
 import { logbook } from './logbook.js'
 import { fit,terrain,createReceiver,signalAt } from './instruments.js'
 import { clamp } from './motion.js'
+import { gallery } from './exhibits.js'
 
 export function expedition(state,mask,scroll,active) {
   const get=id=>document.getElementById(id)
@@ -19,13 +20,14 @@ export function expedition(state,mask,scroll,active) {
     book.open(active()*2,read)
   }
 
-  const routes=[stage,atlas,notes,receiver]
+  const works=gallery(state)
+  const routes=[stage,atlas,notes,receiver,...works.rooms]
   function layout(){
     const pos=scrollY
     const h=innerHeight
     const measure=el=>{
       const r=el.getBoundingClientRect()
-      return {visible:r.top<h && r.bottom>0,top:r.top}
+      return {visible:r.top<h && r.bottom>0,top:r.bottom>r.top?r.top:Infinity,progress:clamp((h-r.top)/(h+r.height),0,1)}
     }
     const exit=clamp((pos-scroll.end)/h,0,1)
     state.exit=exit
@@ -34,8 +36,9 @@ export function expedition(state,mask,scroll,active) {
     state.below=region>0
     if(prevRegion!==region) {
       header.dataset.region=routes[region].id
+      header.dataset.tone=routes[region].dataset.tone||''
       topButtons.forEach((b,i)=>{
-        if(i===region) b.setAttribute('aria-current','location')
+        if(i===Math.min(4,region)) b.setAttribute('aria-current','location')
         else b.removeAttribute('aria-current')
       })
       prevRegion=region
@@ -55,10 +58,17 @@ export function expedition(state,mask,scroll,active) {
   }
   window.addEventListener('resize',refresh)
   function frame(now,dt,preparing=false) {
+    const refreshAll=update || preparing
     if (update || prevY!==scrollY) layout()
     const {areas,scrollReveal}=regions
     if (areas[1].visible && (!state.menu || preparing)) orbit(now,dt,scrollReveal)
     book.frame(now,areas[2].visible)
+    if(!state.menu||preparing) {
+      for(let i=4;i<areas.length;i++){
+        const a=areas[i]
+        if(a.visible)works.frame(now,dt,routes[i],a.progress,refreshAll)
+      }
+    }
     state.radio=null
     if (areas[3].visible && (!state.menu || preparing)) {
       const f=radio.frequency

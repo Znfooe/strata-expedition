@@ -1,5 +1,10 @@
 # 本地流程
 
+## 第三版
+在新增需求前重新清点用户与项目 Skills，按 skills.csv 中的三维评分复用候选，未变的评分沿用。与前版差异：不使用 imagegen（仅程序化绘制，改评 0 分）。采用 frontend-design 97、taste-skill 88、redesign-existing-projects 98 设计差异化展览，motion-web 100 处理连续可中断飞行，ui-ux-pro-max 86 检查布局，playwright 76 开发静帧，tdd 67 用于先写飞行控制测例。独立渲染模块开发还采用 algorithmic-art（32/24/26=82，纤维拓扑与确定性几何）。标签：Experimental / Asymmetric，Easing / Spring、Liquid、RGB Split，Immersive / Art-directed。自动飞行与点云形变时长由可读性和连续穿越距离决定，可手动接管，并尊重减少动效。
+
+开发 A 在本地 feature/flight 分支，自测外由 B 独立跑浏览器，C 在生产构建复测后决定是否放行。基线 c4df729 于 2026-12-27 完成独立测试、审核与本地合并；对应日志在 reports/c4df729。图像素材清单仅记录先前版本，第三版不产生新图像资产。
+
 ## 第二版
 再次清点本地技能，沿用下表与开发侧 7 项调用；新增 redesign-existing-projects（任务 40 / IO 29 / 流程 29，98），仅扩展原技术栈。开发角色的 GLSL 专项协作者单独交付 orbits.frag，采用 algorithmic-art（76，噪声与程序化绘制）和 playwright（71，着色器静帧单独自测）。未赋予集成与审核权。测试 B 和审核 C 独立复核，保留 5aeff4b 版本包。沿用本地字体、JS 和既有依赖。仅接收机和手记三种图谱使用 2D Canvas，星球使用独立的 WebGL 着色器。
 
