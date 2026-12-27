@@ -38,11 +38,18 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   expect(document.querySelector('.loader')).toBeNull()
   expect(get('number').textContent).toBe('01')
   expect(mocks.paint).toHaveBeenCalled()
+  const idleCalls = mocks.paint.mock.calls.length
+  await frame(1600)
+  expect(mocks.paint).toHaveBeenCalledTimes(idleCalls)
+  document.querySelector('canvas').dispatchEvent(new Event('webglcontextrestored'))
+  await frame(1650)
+  expect(mocks.paint).toHaveBeenCalledTimes(idleCalls+1)
   media.matches = false
   media.addEventListener.mock.calls[0][1]()
-  await get('open').onclick()
+  const opening = get('open').onclick()
   expect(get('index').open).toBe(true)
   await document.querySelectorAll('.entry')[1].onclick()
+  await opening
   expect(get('index').open).toBe(false)
   expect(document.querySelector('h1').textContent).toBe('Surge')
   expect(document.activeElement).toBe(get('open'))

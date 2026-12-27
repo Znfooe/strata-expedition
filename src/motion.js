@@ -73,6 +73,9 @@ export class Motion {
 
   step(dt, reduced) {
     if (reduced) {
+      this.px = this.py = 0
+      this.stamp = -1
+      this.drag = null
       this.x = this.y = this.dispersion = this.yaw = this.velocity = 0
       return
     }

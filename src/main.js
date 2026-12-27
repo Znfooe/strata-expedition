@@ -29,7 +29,7 @@ const arrow = document.querySelector('#next svg')
 const sound = get('sound')
 const motion = new Motion()
 const air = createAir()
-let active = -1, busy = false, audible = false, scroll, view, updateCursor
+let active = -1, busy = false, audible = false, scroll, view, updateCursor, opening
 
 const entries = chapters.map(({ image, name },i) => {
   const entry = document.createElement('button')
@@ -83,7 +83,7 @@ function frame(now) {
   motion.step(dt,state.reduced)
   updateCursor(dt)
   const moving = changed || motion.drag || motion.yaw || motion.dispersion || motion.x !== motion.px || motion.y !== motion.py
-  if (moving || (!state.menu && now-lastDraw >= (state.reduced ? 500 : 40))) {
+  if (moving || (!state.menu && !state.reduced && now-lastDraw >= 40)) {
     paint(now/1000)
     lastDraw = now
   }
@@ -121,19 +121,20 @@ async function navigate(index) {
   }
 }
 
-async function openMenu() {
+function openMenu() {
   if (busy || state.menu) return
-  busy = state.menu = true
+  state.menu = true
   scroll.stop()
   menu.showModal()
   get('menu-cursor').append(cursor)
-  await mask(menu,true)
-  busy = false
+  opening = mask(menu,true)
+  return opening
 }
 
 async function closeMenu(index = active) {
   if (busy || !state.menu) return
   busy = true
+  await opening
   jump(index)
   await mask(menu,false)
   menu.close()
@@ -199,6 +200,9 @@ async function start() {
   show()
   await preload(plates,p => { progress = Math.max(progress,p*.9) })
   view = createView(canvas,plates)
+  for (const event of ['webglcontextlost','webglcontextrestored']) {
+    canvas.addEventListener(event, () => { changed = true })
+  }
   updateCursor = pointerInput(world,cursor,motion,state)
   scroll = createScroll(stage,state)
   media.addEventListener('change', () => {

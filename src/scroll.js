@@ -7,6 +7,7 @@ gsap.registerPlugin(ScrollTrigger)
 // The browser scroll offset is the single source of truth for wheel, touch,
 // keys, the scrubber, and the chapter index. Only the visual playhead lags.
 export function createScroll(stage, state) {
+  ScrollTrigger.config({ignoreMobileResize:false})
   let tween, timer, lock = false
   const trigger = ScrollTrigger.create({
     trigger: stage, start:'top top', end: () => '+=' + clamp(innerHeight,520,1050)*2, pin:true,

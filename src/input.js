@@ -16,7 +16,7 @@ export function pointerInput(world, cursor, m, state) {
     const w = innerWidth, h = innerHeight
     tx = e.clientX
     ty = e.clientY
-    const dragging = pointer === e.pointerId
+    const dragging = pointer === e.pointerId && m.drag !== null
     if (!state.menu) {
       if (dragging) m.pull(tx,e.timeStamp,w)
       if (!touch || dragging) m.point(tx/w*2-1,ty/h*2-1,e.timeStamp)
