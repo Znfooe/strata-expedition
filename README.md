@@ -1,5 +1,7 @@
 # STRATA
 
+[在线体验](https://strata-expedition-eta.vercel.app/) · [本地运行](#本地运行) · [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)
+
 STRATA 7 是一个分为五个独立视图的交互远征站。除展厅外四个模块共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 13 件作品共 51 项（12 × 4 个观测条目、3 种点云形态），合计 66 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
 
 ## 玩法
@@ -40,7 +42,8 @@ npm run dev
 - 依次执行 `npm run lint`、`npm run typecheck`、`npm audit`、`npm test`、`npm run build`，最后 `npm run preview` 预览静态构建。覆盖分母为 src 下全部 JS，GLSL 在独立浏览器测试验证，不计入 JS 行覆盖。
 - [Vercel 正式站](https://strata-expedition-eta.vercel.app/) 使用现有 Hobby 项目。通过插件发布本地验证过的 `dist` 内容与仅含响应头的 `vercel.json`，不在云端二次构建。无 API、Serverless、数据库、外部字体、运行时 CDN、跟踪器或环境变量，不添加付费服务。
 - 运行时静态文件仅为构建后的 HTML、JS、CSS、字体、WebP、图标及许可证。调整实时全景请编辑 src/terrain.glsl；替换 public 中同名素材仅影响归档、预览图或降级。手工复制部署包只需 dist 的内容。
-- 上一个已审核版本 dc6ff57。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
+- `npm run build` 会将根目录的 `LICENSE` 复制为 `dist/strata-license.txt`。发布时请保留它和随包的第三方许可。仅运行 `vite build` 会跳过这一步。
+- 本地验证记录保存在 `reports/`，不随源码或部署包发布。
 
 ## 分层与视觉
 
@@ -53,3 +56,11 @@ npm run dev
 - src/logbook.js 维护原位图片、翻页及焦点，src/unfold.js 通过 Web Animations 联动图片尺寸、裁切和排版。原生 dialog 保持焦点隔离，Field notes 不切路由、不执行全屏遮罩。减少动效时改为 160ms 淡变，Journey 的 Read field note 入口保持原行为。
 - src/main.js：预加载、字幕、目录、遮罩、焦点与音效；src/audio.js 合成两层带通风噪。Mask / Clip Transition 为 370ms，滚动时长随用户手势，非手势跨幕推进给足镜头移动时间。系统减少动效时关闭镜头、色散、惯性、自定义光标及 CSS 位移动画，保留淡变。
 - [美术提示词](docs/artwork.md) · [技能和流程](docs/workflow.md)
+
+## 许可
+
+STRATA 由 Znfooe 以 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 公开源码。采用的是[明确点名 Anthropic 的 1.0 冻结版](https://github.com/the-shop/mitnc/releases/tag/v1.0)，不是标准 MIT 或 OSI 开源许可。
+
+- **排除对象**：不向 Anthropic, PBC、协议定义的关联方、代表其行事的人员及为其利益运作的系统授予使用权，包括抓取、模型训练和评估。
+- **其他用户**：可按协议使用、修改、分发和商用。独立用户可为自己的非 Anthropic 用途选择工具，这不授予 Anthropic 留存或训练等权利。再分发时须保留版权及许可声明，衍生作品仍受第 2 条约束。
+- **第三方内容**：上述许可只适用于 Znfooe 有权授权的部分。[Geist](public/geist-license.txt)、[IBM Plex Mono](public/ibm-plex-mono-license.txt)、[Tabler Icons](public/tabler-license.txt)、[GSAP 与 ScrollTrigger](https://gsap.com/standard-license/) 等仍适用各自的许可。
