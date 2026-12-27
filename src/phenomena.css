@@ -152,9 +152,13 @@
 .station.phenomenon:where(#prism) .ph-reading { bottom:var(--floor); width:30%; }
 .station.phenomenon:where(#prism) .ph-guide { bottom:2.5%; width:clamp(252px,26vw,470px); }
 #prism .ph-guide { flex-wrap:wrap; pointer-events:auto; color:#103e80; }
+#prism .ph-guide::before,#prism .ph-guide::after {
+  content:""; position:absolute; left:0; bottom:21px; width:100%; height:2px; background:#11355144; pointer-events:none;
+}
+#prism .ph-guide::after { width:var(--filled); background:#0754d7; }
 #assembly {
-  appearance:none; width:100%; height:32px; margin:0; padding:0; border:0; cursor:ew-resize;
-  background:linear-gradient(to right,#0754d7 var(--filled),#11355144 var(--filled)) center/100% 2px no-repeat;
+  appearance:none; width:100%; height:44px; margin:0; padding:0; border:0; cursor:ew-resize;
+  position:relative; z-index:1; background:none; touch-action:pan-y pinch-zoom;
 }
 #assembly::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border-radius:50%; background:#0754d7; }
 #assembly::-moz-range-thumb { width:12px; height:12px; border:none; border-radius:50%; background:#0754d7; }

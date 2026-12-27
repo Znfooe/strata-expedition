@@ -4,18 +4,18 @@ STRATA 5 是一个分为五个独立视图的交互远征站。前四区共 15 �
 
 ## 玩法
 
-顶部导航或 Index 进入对应模块，不再通过纵向滚动穿越不同模块。地址依次为 `#/journey`、`#/atlas`、`#/field-notes`、`#/receiver`、`#/exhibits/signals`，刷新或前进、后退可定位到模块或单件展品。首次打开 `#/exhibits` 进入第一件；离开展厅再点击顶部 Exhibits 则回到刚才那一件。手机窄屏使用 Index。
+顶部导航或 Index 进入对应模块，不再通过纵向滚动穿越不同模块。导航和目录顺序为 Journey → Exhibits → Atlas → Field notes → Receiver，地址依次为 `#/journey`、`#/exhibits/signals`、`#/atlas`、`#/field-notes`、`#/receiver`，刷新或前进、后退可定位到模块或单件展品。首次打开 `#/exhibits` 进入第一件；离开展厅再点击顶部 Exhibits 则回到刚才那一件。手机窄屏使用 Index。
 
 1. Journey：Play flight 沿原滚动路径自动穿过 Whiteout 冰晶隧道与 Freefall 引力涡旋，Pause / Resume 暂停或继续，手动滚动接管。可水平拖拽，或沿底部时间尺来回寻帧，不自动吸附。Spectral view 切换光谱，Read field note 阅读手记。减少动效时关闭自动飞行，渐变换幕。
-2. Atlas：切换 Aurelia、Nivalis、Umbra，看由程序实时着色的风暴、冰裂纹与吸积盘。拖动旋转，± 调整 0.6 至 1.4 倍；聚焦星球后也可以用方向键。无 WebGL 时回退风景局部示意。
-3. Field notes：打开任一条目，左右键翻页，Esc 关闭。三篇远征影像与三篇动态曲线研究交错展开。手记里的三个频点用于最后的接收器。
-4. Receiver：拖动调谐标尺或点 Seek signal 解锁三条消息和接收器下方的最终日志。仅当前页面计数，无需麦克风权限。
-5. Exhibits：从顶部直达展厅，或开 Index 选任一幕。按顺序是波形记忆、地壳切片、液态金属、引力排字、未寄出的信、食相仪、空间航道、微观培养皿、机械翻牌、光学碎片、双频地平线、日光百叶及 Echoes。各幕有独立交互和文本；Echoes 按住画布散开、横拖旋转、松手聚合，也可用 Disperse / Reassemble 按钮。
+2. Exhibits：从顶部直达展厅，或开 Index 选任一幕。按顺序是波形记忆、地壳切片、液态金属、引力排字、未寄出的信、食相仪、空间航道、微观培养皿、机械翻牌、光学碎片、双频地平线、日光百叶及 Echoes。各幕有独立交互和文本；Echoes 按住画布散开、横拖旋转、松手聚合，也可用 Disperse / Reassemble 按钮。
+3. Atlas：切换 Aurelia、Nivalis、Umbra，看由程序实时着色的风暴、冰裂纹与吸积盘。拖动旋转，± 调整 0.6 至 1.4 倍；聚焦星球后也可以用方向键。无 WebGL 时回退风景局部示意。
+4. Field notes：打开任一条目，左右键翻页，Esc 关闭。三篇远征影像与三篇动态曲线研究交错展开。手记里的三个频点用于最后的接收器。
+5. Receiver：拖动调谐标尺或点 Seek signal 解锁三条消息和接收器下方的最终日志。仅当前页面计数，无需麦克风权限。
 
 ### 展厅内的滚动交互
 
 - 第 08 件 Living archive（#/exhibits/culture）：向下滚动依次进入 Spore、Colony、Bloom、Drift，也可点选或反向回看。显微镜中细胞从 1 个到 2 个、7 个、23 个，读数与选中态同步。
-- 第 10 件 Fracture lab（#/exhibits/prism）：滚动或拖动进度尺，把 342 个三角形拼成原创歌手肖像，反向滚动可拆开。四种材质共用同一组终点，换色保留拼合进度。
+- 第 10 件 Fracture lab（#/exhibits/prism）：滚动或拖动进度尺，让 305 个三角切面绕着留白聚成原创歌者侧影 Aftervoice，反向滚动可拆开。四种材质共用同一组终点，换色保留拼合进度。
 - 短屏先正常滚到边缘。每次手势累计 44px 触发，间隔超过 175ms 或换向算新手势。显微镜一次手势一个阶段；碎片按纵向距离累计，480px 为全程，单事件最多推进 160px。还可用上下键、Page Up / Page Down 或纵滑。抵达端点且动作完成后，再同向操作才离开；左右键、下栏导航和空白区横滑可跳过。回访保留进度，刷新重置。
 - src/reels.js 管理局部播放和换站边界；src/culture.js 实时模拟分裂、出芽与漂移；src/portrait.js 直接绘制原创几何网格，无肖像贴图。
 

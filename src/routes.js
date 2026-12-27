@@ -72,9 +72,12 @@ function gestures(move,enabled,current){
   window.addEventListener('touchstart',e=>{
     start=null
     if(!enabled()||e.touches.length!==1)return
+    // A range may already have sought at touchstart. Do not count its
+    // release as a second adjustment, or a swipe to a different exhibit.
+    if(e.target instanceof Element && e.target.closest('input,button'))return
     const touch=e.touches[0]
     start={x:touch.clientX,y:touch.clientY,top:atTop(),end:atBottom(),
-      free:!(e.target instanceof Element && e.target.closest('canvas,input,button'))}
+      free:!(e.target instanceof Element && e.target.closest('canvas'))}
   },{passive:true})
   window.addEventListener('touchcancel',()=>{start=null},{passive:true})
   window.addEventListener('touchend',e=>{
@@ -163,8 +166,9 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
     header.dataset.region=id
     header.dataset.tone=get(id).dataset.tone||''
     header.classList.toggle('scrolled',state.below)
-    top.forEach((b,i)=>{
-      if(i===index)b.setAttribute('aria-current','page')
+    const destination=isRoom(id)?ids[0]:id
+    top.forEach(b=>{
+      if(b.getAttribute('data-to')===destination)b.setAttribute('aria-current','page')
       else b.removeAttribute('aria-current')
     })
   }

@@ -31,6 +31,9 @@ beforeEach(()=>{
 afterEach(()=>vi.restoreAllMocks())
 test('hash IDs are allowlisted and exactly one module is available',()=>{
   const {deck,scroll,state}=setup()
+  expect([...document.querySelectorAll('.routes button')].map(b=>b.dataset.to))
+    .toEqual(['stage','signals','atlas','notes','receiver'])
+  expect(get('directory').nextElementSibling.className).toBe('destinations')
   expect(deck.parse('#/exhibits')).toBe('signals')
   expect(deck.parse('#/exhibits/prism')).toBe('prism')
   expect(deck.parse('#/exhibits/../')).toBe('stage')
@@ -43,6 +46,7 @@ test('hash IDs are allowlisted and exactly one module is available',()=>{
     expect(shown[0].contains(get(id))).toBe(true)
     expect(state.below).toBe(id!=='stage')
     expect(document.querySelectorAll('.routes [aria-current]')).toHaveLength(1)
+    expect(document.querySelector('.routes [aria-current]').dataset.to).toBe(id==='echoes'?'signals':id)
   }
   expect(scroll.pin.mock.calls).toEqual([[false],[true]])
 })
@@ -70,6 +74,19 @@ test('an assembly consumes the complete wheel burst; only a new one may leave it
   expect(reel.frame(.4,false)).toBe(.75)
   room.querySelector('input').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}))
   expect(visit).toHaveBeenCalledTimes(1)
+  const swipe=el=>{
+    const start=new Event('touchstart',{bubbles:true}),end=new Event('touchend',{bubbles:true})
+    Object.assign(start,{touches:[{clientX:100,clientY:380}]})
+    Object.assign(end,{touches:[],changedTouches:[{clientX:101,clientY:120}]})
+    el.dispatchEvent(start)
+    el.dispatchEvent(end)
+  }
+  swipe(room.querySelector('input'))
+  expect(reel.frame(.4,false)).toBe(.75)
+  const canvas=document.createElement('canvas')
+  room.append(canvas)
+  swipe(canvas)
+  expect(reel.frame(.4,false)).toBe(1)
   deck.show('notes',true)
 })
 test('a reveal starts with the destination painted; leaving exhibits hides every work',async()=>{

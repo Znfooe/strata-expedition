@@ -46,10 +46,10 @@ const plates = [
   {
     id:'prism', name:'Fracture lab', tone:'light', action:'Spread the facets with the pointer', paint:prism,
     records:[
-      ['Quartz','Cold cleavage','A voice caught in blue quartz. Scroll to piece together the singer and her silver microphone.'],
-      ['Amber','Buried light','Amber holds the last light of the studio. Gold gathers along the singer’s collar as the pieces meet.'],
-      ['Jade','The green fault','A fine seam of jade runs from the singer’s fringe to her shoulder. Trace it through the scattered glass.'],
-      ['Flint','Black mirror','In flint, the sharpest edges turn silver. One bright plane catches the curve of the microphone.']
+      ['Quartz','Aftervoice','The singer is the space between the shards. Watch the gap at the centre as the blue glass closes.'],
+      ['Amber','Buried light','Warm facets fold around a breath. Look for the thin line of light where the voice escapes.'],
+      ['Jade','The green fault','One green seam climbs from the shoulder into the halo. Follow it through the scattered glass.'],
+      ['Flint','Black mirror','Light drains from the outer ring. A pale profile hangs in the silence between two black planes.']
     ]
   },
   {
@@ -353,9 +353,9 @@ function instrument(parent,plate,state) {
       if(phase!==s.phase)dirty=true
       s.phase=phase
     }
-    // Both instruments mix offset radial gradients and hundreds of fine
-    // strokes. Avoid a first-use GPU pipeline stall during their reveal.
-    const cpu=id==='syzygy'||id==='culture'
+    // Hundreds of gradients and fine strokes. Avoid a first-use GPU
+    // pipeline stall while the compositor is unveiling the instrument.
+    const cpu=id==='syzygy'||id==='culture'||id==='prism'
     const c=cpu ? canvas.getContext('2d',{willReadFrequently:true}) : canvas.getContext('2d')
     if (!c) return
     if (s.w!==w || s.h!==h || canvas.width!==Math.round(w*dpr)) {

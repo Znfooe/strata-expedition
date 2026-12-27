@@ -1,9 +1,9 @@
 # 本地流程
 
 ## 第五版
-按两次反馈调整展厅。移除 Lost stars、Interference、Ink weather 的内容、交互、渲染和入口；13 件作品 51 个选项，已移除链接与其他未知路径一样归到 Journey。保留无关的显微镜末阶段 Drift。只在第 08 件与第 10 件使用局部滚动；不在各次进度变化中添加历史记录。四阶段以 380ms 演进，肖像 320ms 追随进度，减少动效立即到目标状态，保留文本淡变。原截图无角色素材，使用手工划分 342 个三角形的原创短发歌手与立式话筒，不采样外部图像。沿用 Editorial / Asymmetric、Immersive / Art-directed；主要交互为 Easing、Particle Effect、Path Follow。
+按两次反馈调整展厅。移除 Lost stars、Interference、Ink weather 的内容、交互、渲染和入口；13 件作品 51 个选项，已移除链接与其他未知路径一样归到 Journey。保留无关的显微镜末阶段 Drift。只在第 08 件与第 10 件使用局部滚动；不在各次进度变化中添加历史记录。四阶段以 380ms 演进，肖像 320ms 追随进度，减少动效立即到目标状态，保留文本淡变。原截图无角色素材，中间稿使用具象原创短发歌手。收到后续反馈后重新清点 Skills，沿用本节评分，将 Exhibits 移到导航及目录的第二位。已查阅 Piapro 官方角色介绍，无角色原图输入，不采样外部图像。最终改为原创负空间侧影 Aftervoice，以 305 个网格切面环绕留白。沿用 Editorial / Asymmetric、Immersive / Art-directed；主要交互为 Easing、Particle Effect、Path Follow。
 
-开发前按 [三维适配表](skills.csv) 重查 97 个本地候选及宿主补充项，项目级目录不存在。沿用 frontend-design 97、design-taste-frontend 88、redesign-existing-projects 98 保持版式并改造进度区，motion-web 100 调整手势和缓动，ui-ux-pro-max 86 对照触控与窄屏，playwright 76 在隔离组件检查静帧，tdd 67 因适合先锁定输入边界而调用。algorithmic-art 82（32/24/26）用于确定性三角网格；不调用 imagegen（0）。显微镜开发协作者调用 algorithmic-art 89、motion-web 83、playwright 73 制作种子几何和独立渲染静帧。开发 A 自测限定为模块和单元测试，测试 B 在 E:/Vibe/strata-b-qa/v5/plan-v5.md 预登记 S01–S72，审核 C 独立只读。上一个本地放行版本 9f11fc6 留样于该测试目录。证据按实际提交号存放在 reports/，不上传。
+开发前按 [三维适配表](skills.csv) 重查 97 个本地候选及宿主补充项，项目级目录不存在。沿用 frontend-design 97、design-taste-frontend 88、redesign-existing-projects 98 保持版式并改造进度区，motion-web 100 调整手势和缓动，ui-ux-pro-max 86 对照触控与窄屏，playwright 76 在隔离组件检查静帧，tdd 67 因适合先锁定输入边界而调用。algorithmic-art 82（32/24/26）用于确定性三角网格；不调用 imagegen（0）。显微镜开发协作者调用 algorithmic-art 89、motion-web 83、playwright 73 制作种子几何和独立渲染静帧。开发 A 自测限定为模块和单元测试，测试 B 在 E:/Vibe/strata-b-qa/v5/plan-v5.md 预登记 S01–S72，审核 C 独立只读。上一个本地放行版本 9f11fc6 留样于该测试目录。bda4f9c 的 S59 首入峰值与 S69 滑杆手势穿透问题不作豁免，按独立对照证据改用简化的翻牌面、软件绘制晶体和独立触控边界，新提交重新验证。证据按实际提交号存放在 reports/，不上传。
 
 ## 第四版
 用户指定五个入口改为按点击切换，取代原有整站连续滚动。三幕相机只在 Journey 内滚动；展厅按单件路由进入。各独立模块不再拼接成单页。标签为 Editorial / Asymmetric、Mask / Clip Transition、Easing / Spring、Immersive / Art-directed。不添加图像资产。跨作品裁切用 520ms，使画面、方向性标题及序号完成一次空间交接；展品内的选择反馈控制在 150–400ms，减少动效改用淡变。
