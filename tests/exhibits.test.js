@@ -4,6 +4,7 @@ import {exhibits,finale} from '../src/catalog.js'
 import {gallery} from '../src/exhibits.js'
 import {print} from '../src/prints.js'
 import {createSculpture} from '../src/sculpture.js'
+import {advanceReel} from '../src/reels.js'
 
 const get=id=>document.getElementById(id)
 const context={
@@ -100,17 +101,72 @@ test('echoes uses 63,360 shared vertices, skips strips in a burst, and accepts e
   paint()
   expect(gl.createProgram).toHaveBeenCalledTimes(2)
 })
-test('metallic light boxes receive the cursor and discrete or interpolated material indices',()=>{
+test.each([
+  ['alloy',['Quicksilver','Bismuth','Magma','Verdigris'],'uniform3f'],
+  ['echoes',['Knot','Throat','Iris'],'uniform4f']
+])('%s scrolls each stage through the shader before releasing navigation',(id,labels,uniform)=>{
+  const gl=hardware()
+  HTMLCanvasElement.prototype.getContext.mockReturnValue(gl)
+  const state={reduced:false}
+  const {frame}=gallery(state)
+  const room=get(id)
+  const buttons=room.querySelectorAll('.choices button')
+  const selected=()=>room.querySelector('.choices [aria-pressed=true]').textContent
+  const advance=(dir,tail=false)=>advanceReel(room,dir,600,tail)
+  let now=0
+  const paint=()=>{
+    frame(now+=40,.04,room,.5)
+    return gl[uniform].mock.calls.at(-1)[2]
+  }
+  expect(paint()).toBe(0)
+  expect(advance(-1)).toBe(false)
+  for(let i=1;i<labels.length;i++){
+    const text=room.querySelector('.detail').textContent
+    expect(advance(1)).toBe(true)
+    expect(advance(1,true)).toBe(true)
+    expect(room.dataset.stage).toBe(String(i+1))
+    expect(selected()).toContain(labels[i])
+    expect(room.querySelector('.detail').textContent).not.toBe(text)
+    expect(room.querySelector('.reel-guide output').textContent).toBe('0'+(i+1)+' / 0'+labels.length)
+    const halfway=Array.from({length:5},paint).at(-1)
+    expect(halfway).toBeGreaterThan(i-1)
+    expect(halfway).toBeLessThan(i)
+    if(i===labels.length-1)expect(advance(1)).toBe(true)
+    expect(Array.from({length:6},paint).at(-1)).toBe(i)
+  }
+  expect(advance(1,true)).toBe(true)
+  expect(advance(1)).toBe(false)
+  expect(advance(-1)).toBe(true)
+  expect(selected()).toContain(labels.at(-2))
+  state.reduced=true
+  expect(paint()).toBe(labels.length-2)
+  buttons[0].click()
+  expect(paint()).toBe(0)
+  buttons[1].click()
+  expect(advance(1)).toBe(true)
+  expect(paint()).toBe(2)
+  expect(selected()).toContain(labels[2])
+})
+
+test('metallic light boxes receive the cursor and the exact timeline position',()=>{
   const gl=hardware()
   const c=document.createElement('canvas')
   c.getContext=()=>gl
   const draw=print(c,'alloy')
-  draw(1,1,.4,.8,false)
+  draw(1,.5,.4,.8)
   expect(gl.uniform2f).toHaveBeenCalledWith('pointer',.4,.8)
-  expect(gl.uniform3f.mock.calls[0][2]).toBeCloseTo(.18)
-  draw(1,3,0,0,true)
+  expect(gl.uniform3f.mock.calls[0][2]).toBe(.5)
+  draw(1,3,0,0)
   expect(gl.uniform3f.mock.calls[1][2]).toBe(3)
   expect(gl.drawArrays).toHaveBeenCalledTimes(2)
+})
+test('the 2D fallback interpolates materials rather than indexing with a fraction',()=>{
+  const colors=[]
+  context.createRadialGradient.mockReturnValueOnce({
+    addColorStop(pos,color){if(pos===.47)colors.push(color)}
+  })
+  print(document.createElement('canvas'),'alloy',true)(1,1.5,.4,.8)
+  expect(colors).toEqual(['rgb(204,84,48)'])
 })
 test('the loader primes the two extra GL contexts and reuses both on first entry',()=>{
   const gl=hardware()

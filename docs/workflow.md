@@ -1,5 +1,12 @@
 # 本地流程
 
+## 第六版
+第 03 件 Liquid core 和第 13 件 Echoes 接入第 08 件的分阶段滚动。滚轮、纵滑、方向键、点选共用选中状态，着色器与降级绘制均由同一段 380ms 缓动驱动；减少动效时直接定位，保留文字淡变。到末阶段时提示反向回看，边界等待形变完成和新手势。保留横拖惯性、按住散开和底栏直接跳转，不改变其余展品的滚动模式。标签：Editorial / Asymmetric、Easing、Liquid、Immersive。无新增依赖和美术资产。
+
+开发前按 [三维适配表](skills.csv) 复核 97 个用户级候选及宿主补充项，项目级目录不存在。沿用 frontend-design 97、design-taste-frontend 88、redesign-existing-projects 98 保留展厅版式，motion-web 100 处理滚动与形变，ui-ux-pro-max 86 对照移动端触控，playwright 76 仅检查隔离组件静帧，tdd 67 用于先锁定阶段边界与中间值（4 例先失败再通过）。不调用 imagegen（0）。沿用 Vercel 发布适配表 reports/9c83da5/vercel-skills.csv，deployments-cicd 100 用于同项目发布，verification 77 用于静态包和正式域名验证。
+
+开发 A 提交后留存静态检查、单测、构建和清单于 reports/提交号/。独立测试 B 在 E:/Vibe/strata-b-qa/v6/plan-v6.md 预登记 24 组用例并保留 9c83da5 基线，审核 C 独立复核实现与测试。按用户确认，放行后仅更新现有 Vercel 正式站，不推送 GitHub。
+
 ## 第五版
 按两次反馈调整展厅。移除 Lost stars、Interference、Ink weather 的内容、交互、渲染和入口；13 件作品 51 个选项，已移除链接与其他未知路径一样归到 Journey。保留无关的显微镜末阶段 Drift。只在第 08 件与第 10 件使用局部滚动；不在各次进度变化中添加历史记录。四阶段以 380ms 演进，肖像 320ms 追随进度，减少动效立即到目标状态，保留文本淡变。原截图无角色素材，中间稿使用具象原创短发歌手。收到后续反馈后重新清点 Skills，沿用本节评分，将 Exhibits 移到导航及目录的第二位。已查阅 Piapro 官方角色介绍，无角色原图输入，不采样外部图像。最终改为原创负空间侧影 Aftervoice，以 305 个网格切面环绕留白。沿用 Editorial / Asymmetric、Immersive / Art-directed；主要交互为 Easing、Particle Effect、Path Follow。
 

@@ -61,14 +61,18 @@ function warp(c,t,m,x,y){
   }
 }
 
+const metals=[[72,133,175],[189,96,58],[219,72,38],[80,172,114]]
 function drops(c,t,m,x,y){
+  const a=Math.floor(m),b=Math.ceil(m)
+  const rgb=metals[a].map((v,i)=>Math.round(v+(metals[b][i]-v)*(m-a)))
+  const dye='rgb('+rgb.join(',')+')'
   for(let i=0;i<9;i++){
     const a=i*2.61+t*.52
     const u=.51*cos(a)+x*.2, v=.51*sin(a)+y*.2
     const r=.125+.17*(1+sin(a+m))*.5
     const g=c.createRadialGradient(u-.4*r,v-.4*r,.02,u,v,r)
     g.addColorStop(0,'white')
-    g.addColorStop(.47,['#4885af','#bd603a','#db4826','#50ac72'][m])
+    g.addColorStop(.47,dye)
     g.addColorStop(.76,'#0b1014')
     g.addColorStop(1,'white')
     c.fillStyle=g
@@ -81,11 +85,9 @@ function drops(c,t,m,x,y){
 function metallic(canvas,gl){
   const loc=fullScreen(gl,alloy)
   const pointer=loc('pointer'),data=loc('data')
-  let form=0
-  return (t,m,x,y,reduced)=>{
+  return (t,form,x,y)=>{
     fit(canvas,860)
     gl.viewport(0,0,canvas.width,canvas.height)
-    form=reduced?m:form+(m-form)*.18
     gl.uniform3f(data,t,form,canvas.width/canvas.height)
     gl.uniform2f(pointer,x,y)
     gl.drawArrays(gl.TRIANGLES,0,3)

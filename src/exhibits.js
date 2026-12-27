@@ -4,6 +4,7 @@ import {exhibits,finale} from './catalog.js'
 import {phenomena,mountPhenomena} from './phenomena.js'
 import {createSculpture} from './sculpture.js'
 import {selection} from './selection.js'
+import {mountReel} from './reels.js'
 import './exhibits.css'
 
 const two=n=>String(n).padStart(2,'0')
@@ -21,9 +22,11 @@ function station(parent,info,no){
   section.className='station print '+tone
   section.setAttribute('aria-labelledby',id+'-title')
   const options=items.map(([label],i)=>'<button><span>'+two(i+1)+'</span>'+label+'</button>').join('')
+  const choices='<div class="choices" role="group" aria-label="'+name+'">'+options+'</div>'
+  const staged=id==='alloy'||id==='echoes'
   section.innerHTML='<div class="imprint"><span>'+two(no)+' / '+code+'</span><h2 id="'+id+'-title">'+name+'</h2></div>'+
     (artwork[id]||'<canvas aria-hidden="true"></canvas>')+
-    '<div class="choices" role="group" aria-label="'+name+'">'+options+'</div>'+
+    (staged?'<div class="reel-panel"><small class="reel-guide"></small>'+choices+'</div>':choices)+
     '<p class="detail" aria-live="polite"></p>'
   if(id==='echoes')section.querySelector('.choices').id='forms'
   parent.append(section)
@@ -90,7 +93,7 @@ function boot(canvas,create,replace){
 // coasts after release, and the explosion has a latched keyboard equivalent.
 function sculpture(root,canvas,state){
   const burst=root.querySelector('#burst')
-  let spin=0,tilt=0,kick=0,form=0,speed=0,held=false,last,latched=false,renderer
+  let spin=0,tilt=0,kick=0,speed=0,held=false,last,latched=false,renderer
   const resize=new ResizeObserver(()=>{renderer?.resize();dirty=true})
   let dirty=true
   resize.observe(canvas)
@@ -120,7 +123,7 @@ function sculpture(root,canvas,state){
     dirty=true
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{held=false;dirty=true}
-  return (time,dt,index,update)=>{
+  return (time,dt,form,update)=>{
     if(renderer===undefined)renderer=boot(canvas,createSculpture,next=>{
       for(const event of ['onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture']){
         next[event]=canvas[event]
@@ -138,7 +141,6 @@ function sculpture(root,canvas,state){
       tilt=follow(tilt,0,3,dt)
     }
     const expanded=Number(held||latched)
-    form=state.reduced?index:follow(form,index,5.8,dt)
     kick=state.reduced?expanded:follow(kick,expanded,held?6:4.5,dt)
     renderer?.draw(time,form,spin,tilt,kick)
     dirty=false
@@ -155,6 +157,7 @@ function instrument(section,info,state){
   const vanes=section.querySelectorAll('.blades i')
   let x=0,y=0,dx=0,dy=0,index=0,dirty=true,draw,last=-100,clock=0
   function choose(n){
+    reel?.choose(n)
     index=n
     dirty=true
     section.dataset.option=String(n)
@@ -163,6 +166,7 @@ function instrument(section,info,state){
     layout?.(n,state.reduced)
   }
   const select=selection(section,state,choose)
+  const reel=mountReel(section,select,buttons.length)
   buttons.forEach((b,i)=>{b.onclick=()=>select(i)})
   choose(0)
   section.onpointermove=e=>{
@@ -186,13 +190,16 @@ function instrument(section,info,state){
     const t=animate?clock:0
     x=animate?follow(x,dx,7,delta):0
     y=animate?follow(y,dy,7,delta):0
-    if(echo)echo(t,Math.max(dt,delta),index,dirty||force)
+    // Share a single eased position with the exit guard. A second filter
+    // in the GPU or CPU renderer would still be moving after hand-off.
+    const phase=reel?.frame(delta,state.reduced)??index
+    if(echo)echo(t,Math.max(dt,delta),phase,dirty||force)
     else if(canvas){
       if(draw===undefined)draw=boot(canvas,(c,cpu)=>print(c,id,cpu),next=>{
         canvas=next
         new ResizeObserver(()=>{dirty=true}).observe(canvas)
       })
-      draw?.(t,index,x,y,state.reduced)
+      draw?.(t,phase,x,y)
     }
     if(vanes.length){
       const wave=animate?1:0

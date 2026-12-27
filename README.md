@@ -1,6 +1,6 @@
 # STRATA
 
-STRATA 5 是一个分为五个独立视图的交互远征站。前四区共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 13 件作品共 51 项（12 × 4 个观测条目、3 种点云形态），合计 66 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
+STRATA 6 是一个分为五个独立视图的交互远征站。除展厅外四个模块共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 13 件作品共 51 项（12 × 4 个观测条目、3 种点云形态），合计 66 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
 
 ## 玩法
 
@@ -14,9 +14,11 @@ STRATA 5 是一个分为五个独立视图的交互远征站。前四区共 15 �
 
 ### 展厅内的滚动交互
 
+- 第 03 件 Liquid core（#/exhibits/alloy）：向下滚动从 Quicksilver 依次过渡到 Bismuth、Magma、Verdigris。点选材质后可从该阶段继续滚动。
 - 第 08 件 Living archive（#/exhibits/culture）：向下滚动依次进入 Spore、Colony、Bloom、Drift，也可点选或反向回看。显微镜中细胞从 1 个到 2 个、7 个、23 个，读数与选中态同步。
 - 第 10 件 Fracture lab（#/exhibits/prism）：滚动或拖动进度尺，让 305 个三角切面绕着留白聚成原创歌者侧影 Aftervoice，反向滚动可拆开。四种材质共用同一组终点，换色保留拼合进度。
-- 短屏先正常滚到边缘。每次手势累计 44px 触发，间隔超过 175ms 或换向算新手势。显微镜一次手势一个阶段；碎片按纵向距离累计，480px 为全程，单事件最多推进 160px。还可用上下键、Page Up / Page Down 或纵滑。抵达端点且动作完成后，再同向操作才离开；左右键、下栏导航和空白区横滑可跳过。回访保留进度，刷新重置。
+- 第 13 件 Echoes（#/exhibits/echoes）：向下滚动依次展示 Knot、Throat、Iris，末尾不会自动跳回第一件。点云仍可旋转、打散和重聚。
+- 短屏先正常滚到边缘。每次手势累计 44px 触发，间隔超过 175ms 或换向算新手势。液态金属、显微镜和点云一次手势一个阶段；碎片按纵向距离累计，480px 为全程，单事件最多推进 160px。还可用上下键、Page Up / Page Down 或纵滑。抵达端点且动作完成后，再同向操作才离开；左右键、下栏导航和空白区横滑可跳过。回访保留进度，刷新重置。
 - src/reels.js 管理局部播放和换站边界；src/culture.js 实时模拟分裂、出芽与漂移；src/portrait.js 直接绘制原创几何网格，无肖像贴图。
 
 ## 本地运行
@@ -36,9 +38,9 @@ npm run dev
 ## 构建、验证、部署
 
 - 依次执行 `npm run lint`、`npm run typecheck`、`npm audit`、`npm test`、`npm run build`，最后 `npm run preview` 预览静态构建。覆盖分母为 src 下全部 JS，GLSL 在独立浏览器测试验证，不计入 JS 行覆盖。
-- Vite 输出为 `dist`。Vercel 项目根目录选此目录，框架 Vite、构建 `npm run build`、输出 `dist`。无 API、Serverless、数据库、外部字体、运行时 CDN、跟踪器或环境变量。详见 [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) 和 [Hobby 额度](https://vercel.com/docs/plans/hobby)。只有本地构建，没有推送、部署或开通服务。
+- [Vercel 正式站](https://strata-expedition-eta.vercel.app/) 使用现有 Hobby 项目。通过插件发布本地验证过的 `dist` 内容与仅含响应头的 `vercel.json`，不在云端二次构建。无 API、Serverless、数据库、外部字体、运行时 CDN、跟踪器或环境变量，不添加付费服务。
 - 运行时静态文件仅为构建后的 HTML、JS、CSS、字体、WebP、图标及许可证。调整实时全景请编辑 src/terrain.glsl；替换 public 中同名素材仅影响归档、预览图或降级。手工复制部署包只需 dist 的内容。
-- 上一个已审核版本 9f11fc6。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
+- 上一个已审核版本 9c83da5。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
 
 ## 分层与视觉
 

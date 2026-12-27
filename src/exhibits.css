@@ -22,15 +22,36 @@
 #signals button { border-block-end:1px solid #0d32356b; padding-block:.48em; font-size:clamp(20px,2.4vw,55px); }
 #signals button[aria-pressed=true]::after { content:''; width:.32em; height:.32em; margin-left:auto; background:#e44009; border-radius:50%; }
 #signals p { max-width:min(25em,34vw); }
-#alloy { align-items:center; text-align:center; background:#0c1012; }
-#alloy canvas { inset:7% 15%; width:70%; height:86%; }
+.reel-panel { max-width:100%; display:grid; gap:12px; z-index:1; }
+.reel-guide {
+  display:flex; align-items:center; gap:.75em; pointer-events:none;
+  color:var(--phase-color); font:500 clamp(11px,.82vw,15px)/1.4 Plex,monospace;
+  text-transform:uppercase; letter-spacing:.035em; transition:color .3s ease-out;
+}
+.reel-guide::before {
+  content:''; width:.55em; height:.55em; border-right:1.5px solid; border-bottom:1.5px solid;
+  transform:translateY(-.12em) rotate(45deg); transition:transform .28s var(--ease);
+}
+.reel-guide.reverse::before { transform:translateY(.12em) rotate(225deg); }
+.reel-guide::after { content:''; height:1px; background:currentColor; opacity:.4; flex:1; }
+.reel-guide output { order:1; white-space:nowrap; }
+#alloy { --phase-color:#96d4ff; align-items:center; text-align:center; background:#0c1012; }
+#alloy[data-stage="2"] { --phase-color:#ffbe93; }
+#alloy[data-stage="3"] { --phase-color:#ff9568; }
+#alloy[data-stage="4"] { --phase-color:#7de8ac; }
+#alloy canvas { inset:6% 15% auto; width:70%; height:79%; }
 #alloy .imprint { width:100%; mix-blend-mode:difference; }
 #alloy .imprint>span { position:absolute; left:0; top:0; }
 #alloy h2 { font-size:clamp(50px,7vw,146px); font-weight:500; font-style:italic; letter-spacing:-.066em; }
-#alloy .choices { order:3; justify-content:center; }
+#alloy .reel-panel { order:3; gap:4px; }
+#alloy .choices { justify-content:center; }
 #alloy .detail { margin-top:auto; width:20em; text-shadow:1px 1px 3px #111; }
 #alloy .choices button { position:relative; font-family:Plex,monospace; font-size:var(--small); }
-#alloy .choices [aria-pressed=true] { border-bottom:2px solid #7ecbff; }
+#alloy .choices button::after {
+  content:''; position:absolute; inset:auto 0 0; height:2px; background:var(--phase-color);
+  transform:scaleX(0); transition:transform .3s var(--ease);
+}
+#alloy .choices [aria-pressed=true]::after { transform:scaleX(1); }
 #mail { background:#d6d0bb; color:#1b160c; justify-content:center; perspective:1200px; }
 #mail h2 { font-weight:780; text-transform:uppercase; max-width:5.35em; font-size:min(14vw,25vh); transform:scaleX(.73); transform-origin:left; color:#9e290b; }
 #mail .imprint { transform:rotate(-7deg); align-self:flex-start; }
@@ -87,14 +108,21 @@
   transform:translateY(-50%) scaleX(.95); text-align:center;
 }
 
-#echoes { text-shadow:1px 1px 4px #040609; }
+#echoes { --phase-color:#96c6ff; text-shadow:1px 1px 4px #040609; }
+#echoes[data-stage="2"] { --phase-color:#80ebc5; }
+#echoes[data-stage="3"] { --phase-color:#ffc17c; }
+#echoes .reel-panel { align-self:flex-start; width:clamp(250px,19vw,420px); }
 #sculpture { cursor:grab; touch-action:pan-y; }
 #echoes h2 { font-size:min(7.8vw,16vh); }
 #echoes #burst { position:absolute; right:6%; top:18%; border:1px solid #ffffffaa; border-radius:50%; width:clamp(95px,10vw,210px); aspect-ratio:1; }
 #echoes #burst[aria-pressed=true] { background:white; color:black; }
 #forms { display:grid; gap:.35em; align-self:flex-start; }
 #forms button { font-size:clamp(20px,2vw,54px); }
-#forms button[aria-pressed=true]::after { content:''; height:1px; width:3em; background:white; }
+#forms button::after {
+  content:''; height:1px; width:3em; background:var(--phase-color); transform-origin:left;
+  transform:scaleX(0); transition:transform .3s var(--ease);
+}
+#forms button[aria-pressed=true]::after { transform:scaleX(1); }
 #echoes .detail { max-width:19em; }
 @media(max-width:850px),(max-aspect-ratio:9/10){
   .print { min-height:max(100svh,775px); padding-block:92px 45px; gap:20px; }
@@ -109,6 +137,7 @@
   #signals .detail { max-width:32em; }
   #signals button { font-size:15px; }
   #alloy canvas { inset:18% 0 auto; width:100%; height:48%; }
+  #alloy .reel-panel { width:min(100%,350px); gap:9px; }
   #alloy .choices { display:grid; grid-template-columns:repeat(2,1fr); gap:.3em 2em; }
   #alloy .imprint>span { position:static; }
   #mail { justify-content:space-between; }
@@ -132,17 +161,20 @@
   .blades { inset:25% 0 32%; }
 
   #echoes #burst { top:13%; font-size:12px; }
-  #forms { display:flex; gap:1.4em; margin-top:auto; }
+  #echoes .reel-panel { width:min(100%,420px); margin-top:auto; }
+  #forms { display:flex; justify-content:space-between; gap:4px; }
+  #forms button::after { display:none; }
+  #forms button[aria-pressed=true] { color:var(--phase-color); }
   #sculpture { height:83%; top:5%; }
   #echoes .detail { max-width:none; }
 }
 @media(max-width:380px) {
   #signals button,#forms button { font-size:14px; }
-  #forms { gap:.86em; }
   #mail .choices { gap:0 1em; }
   #alloy .choices { gap:.2em 1.2em; }
 
 }
 @media(prefers-reduced-motion:reduce) {
   .parcel { transform:translateY(-50%); }
+  .reel-guide,.reel-guide::before,#alloy .choices button::after,#forms button::after { transition:none; }
 }
