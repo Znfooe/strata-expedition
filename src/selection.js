@@ -37,12 +37,8 @@ const masks = {
   deflection:blinds,
   syzygy:(p,b)=>'circle('+((1-p)*145)+'% at '+(b?0:100)+'% 50%)',
   corridor:p=>'circle('+((1-p)*72)+'% at 50% 50%)',
-  culture:p=>'ellipse('+((1-p)*80)+'% '+((1-p*p)*80)+'% at 50% 50%)',
   prism:(p,b)=>sweep(p,false,b,true),
-  drift:(p,b)=>sweep(p,true,!b,false),
   horizon:p=>'inset(0% '+p*50+'%)',
-  chart:(p,b)=>'inset(0% '+(b?p*100:0)+'% 0% '+(b?0:p*100)+'% round 48%)',
-  moire:(p,b)=>sweep(p,true,b,true)
 }
 
 function capture(section) {

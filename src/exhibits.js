@@ -212,13 +212,12 @@ export function gallery(state){
   const parent=document.getElementById('exhibits')
   const menu=document.getElementById('directory')
   const observatory=mountPhenomena(parent,state)
-  const roster=[],rooms=[],players=new Map()
-  // Alternate the two families of work; never show two controls-only screens in a row.
-  exhibits.forEach((e,i)=>{
-    roster.push(e)
-    if(phenomena[i])roster.push(phenomena[i])
-  })
-  roster.push(finale)
+  const rooms=[],players=new Map()
+  const works=new Map([...exhibits,...phenomena,finale].map(work=>[work.id,work]))
+  const order=['signals','relief','alloy','deflection','mail','syzygy','corridor',
+    'culture','manifest','prism','horizon','shutter','echoes']
+  const roster=order.map(id=>works.get(id))
+  for(const el of document.querySelectorAll('[data-exhibit-count]'))el.textContent=String(roster.length)
   for(const [i,info] of roster.entries()){
     const n=i+1
     const {id,name,tone}=info

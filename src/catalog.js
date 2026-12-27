@@ -31,23 +31,11 @@ export const exhibits=[
     ['Umbra','GATE NINE IS OPEN. ALL CLOCKS MUST STAY ON THE SHIP.'],
     ['Home','HOLD FOR THE RETURNING CREW. THERE IS ONE EXTRA NAME.']
   ]},
-  {id:'drift',name:'Ink weather',tone:'dark',code:'WIND',items:[
-    ['Trade wind','A narrow jet carries blue pollen along the equator. It draws every island it passes.'],
-    ['Gyre','Six drifters circle the still centre. An hour later a seventh joins from below.'],
-    ['Confluence','Two currents meet without mixing. Along their seam the salt grows in vertical sheets.'],
-    ['Thermals','Heat from the crater lifts threads of bronze. From orbit they look like handwriting.']
-  ]},
   {id:'shutter',name:'Sun blind',tone:'light',code:'IRIS',items:[
     ['Blink','A row of shutters closes from east to west. The mountains disappear in strips.'],
     ['Shift','We open every second vane. The gaps reveal a second ridge half a mile closer.'],
     ['Break','At noon the shadows detach. They carry on walking long after the crew has stopped.'],
     ['Align','The two ridges fit together for exactly one breath. A door appears in the seam.']
-  ]},
-  {id:'chart',name:'Lost stars',tone:'light',code:'NAV',items:[
-    ['The needle','The northernmost light points down through the ice. We reset every compass to its faint companion.'],
-    ['The swimmer','These five lights once belonged to the rescue fleet. The sixth has no call sign.'],
-    ['The hinge','Two triangles share a moving star. At midnight they fold into a single white line.'],
-    ['The kite','The long tail is a trail of frozen fuel. The brightest point is the ship we left behind.']
   ]}
 ]
 

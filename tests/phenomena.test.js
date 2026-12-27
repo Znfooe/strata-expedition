@@ -64,10 +64,10 @@ test('the microscope batches the 580 drifting grains instead of compositing each
   expect(get).toHaveBeenCalledWith('2d',{willReadFrequently:true})
 })
 
-test('seven addressable plates; each selection updates its own reading and geometry',()=>{
+test('six addressable plates; each selection updates its own reading and geometry',()=>{
   const {render,panels,contexts}=setup()
   expect(panels.map(p=>p.id)).toEqual(phenomena.map(p=>p.id))
-  expect(panels).toHaveLength(7)
+  expect(panels).toHaveLength(6)
   render(2000,.016,'outside',.5)
   expect(contexts.size).toBe(0)
   const titles=new Set(),texts=new Set()
@@ -93,8 +93,8 @@ test('seven addressable plates; each selection updates its own reading and geome
     }
     expect(signatures.size).toBe(4)
   }
-  expect(titles.size).toBe(28)
-  expect(texts.size).toBe(28)
+  expect(titles.size).toBe(24)
+  expect(texts.size).toBe(24)
 })
 
 test('probe clamps mouse, touch and keyboard input; reduced motion holds static frames',()=>{

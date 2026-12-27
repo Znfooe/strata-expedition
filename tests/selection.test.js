@@ -45,7 +45,7 @@ function fixture(id) {
 
 const settle=()=>new Promise(resolve=>queueMicrotask(()=>queueMicrotask(resolve)))
 
-test.each(['signals','relief','deflection','syzygy','corridor','culture','prism','drift','horizon','chart','moire'])(
+test.each(['signals','relief','deflection','syzygy','corridor','prism','horizon'])(
   '%s: the old 2D frame is inert while the new selection is immediately live',async id=>{
     const {section,source,buttons,calls,drawImage,apply,text}=fixture(id)
     buttons[1].focus()

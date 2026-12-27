@@ -71,12 +71,7 @@
   width:.825em; height:1.15em; background:linear-gradient(#303233 0 49%,#171817 49% 51%,#2b2b2b 51%); border-radius:.05em;
 }
 .flaps span:nth-child(n+49) { color:#ffc448; }
-#drift { background:#020c15; }
-#drift .imprint { writing-mode:vertical-rl; transform:rotate(180deg); margin-left:-1vw; display:flex; gap:1.5em; }
-#drift h2 { font-size:min(13vw,14vh); }
-#drift .choices { position:absolute; top:20%; right:var(--gutter); flex-direction:column; gap:.3em; }
-#drift button[aria-pressed=true]::before { content:''; border-top:2px solid; width:2em; }
-#drift .detail { align-self:flex-end; }
+
 #shutter { background:#f3e452; color:#16170d; }
 #shutter h2 { font-size:clamp(44px,6vw,138px); }
 #shutter .choices { margin-top:auto; gap:0; }
@@ -90,15 +85,7 @@
   color:#f3e452; font:780 min(28vw,52vh)/1 Geist,sans-serif; text-transform:uppercase; letter-spacing:-.08em;
   transform:translateY(-50%) scaleX(.95); text-align:center;
 }
-#chart { color:#103591; background:#eae5d5; }
-#chart .imprint { align-self:flex-end; width:34%; }
-#chart .imprint span { border-bottom:2px solid; padding-bottom:.9em; }
-#chart h2 { font-weight:500; max-width:4em; }
-#chart canvas { width:53%; height:79%; inset:13% 0 auto 2%; }
-#chart .choices { align-self:flex-end; width:34%; display:grid; grid-template-columns:repeat(2,1fr); gap:.66em; }
-#chart button { display:grid; gap:8px; padding-block:.7em; border-top:1px solid; }
-#chart button[aria-pressed=true] { color:#bc340a; }
-#chart .detail { width:34%; align-self:flex-end; }
+
 #echoes { text-shadow:1px 1px 4px #040609; }
 #sculpture { cursor:grab; touch-action:pan-y; }
 #echoes h2 { font-size:min(7.8vw,16vh); }
@@ -111,7 +98,7 @@
 @media(max-width:850px),(max-aspect-ratio:9/10){
   .print { min-height:max(100svh,775px); padding-block:92px 45px; gap:20px; }
   .print .imprint>span { margin-bottom:10px; }
-  .print h2,#signals h2,#chart h2,#manifest h2,#corridor h2,#echoes h2 { font-size:clamp(36px,12.3vw,82px); max-width:100%; }
+  .print h2,#signals h2,#manifest h2,#corridor h2,#echoes h2 { font-size:clamp(36px,12.3vw,82px); max-width:100%; }
   .print .choices { font-size:14px; gap:0 1.5em; }
   .print .choices button { font-size:16px; gap:6px; }
   .print .detail { width:auto; max-width:32em; }
@@ -138,14 +125,11 @@
   #manifest .detail { max-width:100%; }
   .flaps { top:33%; right:auto; left:50%; transform:translateX(-50%); }
   .flaps span { font-size:min(8.44vw,7vh); }
-  #drift .choices { top:21%; }
+
   #shutter .choices { display:grid; grid-template-columns:1fr 1fr; }
   #shutter .detail { position:static; max-width:none; }
   .blades { inset:25% 0 32%; }
-  #chart .choices,#chart .detail,#chart .imprint { width:100%; }
-  #chart canvas { inset:23% 0 auto; width:100%; height:40%; }
-  #chart .choices { margin-top:auto; gap:0 1em; }
-  #chart button { padding:.4em 0; display:flex; }
+
   #echoes #burst { top:13%; font-size:12px; }
   #forms { display:flex; gap:1.4em; margin-top:auto; }
   #sculpture { height:83%; top:5%; }
@@ -156,7 +140,7 @@
   #forms { gap:.86em; }
   #mail .choices { gap:0 1em; }
   #alloy .choices { gap:.2em 1.2em; }
-  #chart button { font-size:14px; }
+
 }
 @media(prefers-reduced-motion:reduce) {
   .parcel { transform:translateY(-50%); }

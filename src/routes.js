@@ -1,3 +1,5 @@
+import {advanceReel} from './reels.js'
+
 const paths={stage:'journey',atlas:'atlas',notes:'field-notes',receiver:'receiver'}
 const labels={stage:'Journey',atlas:'Atlas',notes:'Field notes',receiver:'Receiver'}
 const digits=n=>String(n).padStart(2,'0')
@@ -29,11 +31,12 @@ export function shutter(i,direction){
   })
 }
 
-function gestures(move,enabled){
+function gestures(move,enabled,current){
   const atTop=()=>scrollY<2
   const atBottom=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-2
   const edge=dir=>dir>0?atBottom():atTop()
-  let stamp=-999,total=0,locked=false,start
+  let stamp=-999,total=0,locked=false,start,owner
+  const vertical=dir=>{if(!advanceReel(current(),dir))move(dir)}
   window.addEventListener('wheel',e=>{
     if(!enabled()||e.ctrlKey||!e.deltaY)return
     const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
@@ -43,22 +46,28 @@ function gestures(move,enabled){
     if(e.timeStamp-stamp>175||Math.sign(total)!==dir){
       total=0
       locked=false
+      owner=null
     }
     stamp=e.timeStamp
     total+=delta
-    if(!locked&&Math.abs(total)>=44){
+    if(locked && owner===current()){
+      advanceReel(owner,dir,Math.abs(delta),true)
+    } else if(!locked&&Math.abs(total)>=44){
       locked=true
-      move(dir)
+      if(advanceReel(current(),dir,Math.abs(total)))owner=current()
+      else move(dir)
     }
   },{passive:false})
   window.addEventListener('keydown',e=>{
-    if(!enabled()||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
+    if(!enabled()||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target instanceof HTMLInputElement)return
     const step={ArrowLeft:-1,ArrowRight:1,Home:-Infinity,End:Infinity,
       ArrowUp:-1,ArrowDown:1,PageUp:-1,PageDown:1}[e.key]
     if(!step)return
-    if(/Up|Down/.test(e.key)&&!edge(step))return
+    const axis=/Up|Down/.test(e.key)
+    if(axis&&!edge(step))return
     e.preventDefault()
-    move(step)
+    if(axis)vertical(step)
+    else move(step)
   })
   window.addEventListener('touchstart',e=>{
     start=null
@@ -75,7 +84,7 @@ function gestures(move,enabled){
     const dx=a.x-e.changedTouches[0].clientX,dy=a.y-e.changedTouches[0].clientY
     if(Math.abs(dx)>Math.abs(dy)){
       if(a.free&&Math.abs(dx)>65)move(Math.sign(dx))
-    } else if(Math.abs(dy)>62&&(dy>0?a.end:a.top))move(Math.sign(dy))
+    } else if(Math.abs(dy)>62&&(dy>0?a.end:a.top))vertical(Math.sign(dy))
   },{passive:true})
 }
 
@@ -137,7 +146,7 @@ export function routeDeck(rooms,state,scroll,visit,prepare,locked) {
   }
   prev.onclick=()=>step(-1,true)
   next.onclick=()=>step(1,true)
-  gestures(step,()=>isRoom(state.route)&&!locked()&&!state.menu)
+  gestures(step,()=>isRoom(state.route)&&!locked()&&!state.menu,()=>rooms[selected])
   function show(id,push){
     const index=isRoom(id)?4:Object.keys(paths).indexOf(id)
     const returning=state.below&&index===0

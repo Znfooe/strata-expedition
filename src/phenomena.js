@@ -1,4 +1,7 @@
 import './phenomena.css'
+import {mountReel} from './reels.js'
+import {culture} from './culture.js'
+import {prism} from './portrait.js'
 import {selection} from './selection.js'
 
 // Each instrument has its own coordinate system. Only the two probe axes,
@@ -41,12 +44,12 @@ const plates = [
     ]
   },
   {
-    id:'prism', name:'Fracture lab', tone:'light', action:'Pull the facets apart', paint:prism,
+    id:'prism', name:'Fracture lab', tone:'light', action:'Spread the facets with the pointer', paint:prism,
     records:[
-      ['Quartz','Cold cleavage','A clear core splits along a few preferred planes. Tilt the pieces to follow one reflection across separate faces.'],
-      ['Amber','Buried light','Warm seams persist inside the sharpest splinters. A thick facet holds a deeper colour than a thin one.'],
-      ['Jade','The green fault','A second fracture crosses the first at a shallow angle. Thin green wedges mark their intersection.'],
-      ['Flint','Black mirror','The brightest face on a piece of dark glass belongs to the sky it reflects. The neighbouring plane almost disappears.']
+      ['Quartz','Cold cleavage','A voice caught in blue quartz. Scroll to piece together the singer and her silver microphone.'],
+      ['Amber','Buried light','Amber holds the last light of the studio. Gold gathers along the singer’s collar as the pieces meet.'],
+      ['Jade','The green fault','A fine seam of jade runs from the singer’s fringe to her shoulder. Trace it through the scattered glass.'],
+      ['Flint','Black mirror','In flint, the sharpest edges turn silver. One bright plane catches the curve of the microphone.']
     ]
   },
   {
@@ -57,20 +60,11 @@ const plates = [
       ['Dusk','The last rim','The larger sun has dropped behind the range. A thin line of heat still traces the upper slopes.'],
       ['Midnight','A borrowed day','The smaller star is now alone. Its low light draws the hills in silhouette while the basin slowly cools.']
     ]
-  },
-  {
-    id:'moire', name:'Interference', tone:'light', action:'Offset the second field', paint:moire,
-    records:[
-      ['Beats','False motion','Two sets of rings move a short distance apart. Their broad dark bands travel much farther than either source.'],
-      ['Shear','A third direction','A slight tilt brings a diagonal wave into view. Neither of the original line systems points along it.'],
-      ['Tide','Knotted current','A travelling bend passes through a stationary wave. The crossings collect into knots, then pull apart.'],
-      ['Orbit','The phantom wheel','Two fans share a centre until the probe shifts. A slower wheel appears between the spokes.']
-    ]
   }
 ]
 export const phenomena = plates.map(({id,name,tone}) => ({id,name,tone}))
 
-const {PI,sin,cos,exp,sqrt,min,max,floor} = Math
+const {PI,sin,cos,exp,sqrt,min,max} = Math
 const tau = PI*2
 const clamp = v => max(0,min(1,v))
 const mix = (a,b,t) => a+(b-a)*t
@@ -256,96 +250,6 @@ function syzygy(c,{w,h,x,y,t,k}) {
   }
 }
 
-function culture(c,{w,h,x,y,k,t}) {
-  const R=min(w,h)*.47, rand=seed(k+133)
-  c.translate(w/2,h/2)
-  c.strokeStyle='#a3ea609e'
-  circle(c,0,0,R+6)
-  const pool=c.createRadialGradient(0,0,0,0,0,R)
-  circle(c,0,0,R,gradient(pool,'#193614','#06190b','#08200b','#0d350f'))
-  c.clip()
-  c.globalCompositeOperation='screen'
-  // Ten translucent layers preserve the dense centre without submitting
-  // 580 separate screen-blend operations under the opening aperture.
-  c.fillStyle='#beff6f62'
-  for(let layer=0;layer<10;layer++) {
-    c.beginPath()
-    for(let i=0;i<58;i++) {
-      const r=rand()*R,a=rand()*tau+.025*t
-      const x=r*cos(a),y=r*sin(a),size=rand()**4*3+.35
-      c.moveTo(x+size,y)
-      c.arc(x,y,size,0,tau)
-    }
-    c.fill()
-  }
-  const n=[1,2,7,23][k]
-  for(let i=0;i<n;i++) {
-    const a=i*tau/n+t*.14
-    const d=R*[0,.32,.43,.29+.65*rand()][k]
-    const radius=R*[.52,.33,.195,.054+rand()*.098][k]*(.65+.71*x)
-    c.save()
-    c.translate(d*cos(a),d*sin(a)+R*(y-.5)*.64)
-    c.rotate(a)
-    const rim=gradient(c.createRadialGradient(0,0,0,0,0,radius),'#cef727cc','#34670160','#274e1373','#86dd1400','#b8ed3580')
-    const hairs = k===3 ? 48:168
-    for(let j=0;j<hairs;j++) {
-      const u=tau*j/hairs
-      const r=radius*(1+.096*sin(7*u+t)+.12*cos(3*u+t*.6))
-      const l=r*(1.1+.49*rand()),v=u+.15*cos(u*4+t*1.52)
-      c.strokeStyle='rgba(184,255,47,'+(.07+.35*rand())+')'
-      c.beginPath()
-      c.moveTo(cos(u)*r*.42,sin(u)*r*.42)
-      c.quadraticCurveTo(cos(u)*r*1.32,sin(u)*r*1.32,l*cos(v),l*sin(v))
-      c.stroke()
-      circle(c,l*cos(v),l*sin(v),rand()*1.7,'#b1f723b3')
-      const d=rand()*r
-      circle(c,d*cos(u),d*sin(u),radius*rand()*.038,'#dcfa4ca8')
-    }
-    circle(c,0,0,radius,rim)
-    const core=c.createRadialGradient(-radius*.07,radius*.06,0,0,0,radius*.19)
-    circle(c,0,0,radius*.19,gradient(core,'#f2ffe7','#a5cf143b','#b7ee45d0'))
-    c.restore()
-  }
-  c.strokeStyle='#eeffae9a'
-  line(c,-R,0,R,0)
-  line(c,0,-R,0,R)
-  circle(c,0,0,R*.7)
-}
-
-function prism(c,{w,h,k,t,x,y}) {
-  const colors = [
-    ['#031936','#87c2eb','#036bdf'],['#3b1602','#ffb730','#f24705'],
-    ['#053a28','#56dec0','#008571'],['#060a0d','#6e7d83','#191a1a']
-  ][k]
-  const R=min(w,h)*.41, rand=seed(277+k*112)
-  c.translate(w*.5,h*.5)
-  c.rotate(.16*t+.92*(y-.5))
-  // Paired, differently lit faces meet at a common ridge on each shard.
-  for(let i=0;i<66;i++) {
-    const a=i*2.4 + .38*sin(i+t*.44)
-    const d=R*(.09+.62*rand()+x*x*rand()*.74)
-    const l=R*(.12+rand()*.47), q=l*(.12+.34*rand())
-    c.save()
-    c.translate(d*cos(a),d*sin(a))
-    c.rotate(a+sin(i*22+t*.3)*1.09)
-    const tint = colors[floor(rand()*3)]
-    const fill = gradient(c.createLinearGradient(-l,-q,l*.9,q),colors[0],tint,'#feffff',colors[1],colors[0])
-    for(const side of [-1,1]) {
-      c.beginPath()
-      c.moveTo(-l*.73,0)
-      c.lineTo(l*.8,0)
-      c.lineTo(l*(rand()-.55),side*q)
-      c.closePath()
-      c.fillStyle=side>0 ? fill:tint
-      c.globalAlpha=.64+.36*rand()
-      c.fill()
-      c.strokeStyle=side>0?'#fff':'#13323f60'
-      c.stroke()
-    }
-    c.restore()
-  }
-}
-
 function horizon(c,{w,h,x,k,t,y}) {
   const cut=x*w
   for(const day of [true,false]) {
@@ -389,36 +293,6 @@ function horizon(c,{w,h,x,k,t,y}) {
   circle(c,cut,h*.48,7,'#000')
 }
 
-function moire(c,{w,h,x,y,k,t}) {
-  const R=max(w,h), step=max(5.3,R/186)
-  c.strokeStyle='#101010'
-  c.lineWidth=step*.38
-  for(let j=0;j<=1;j++) {
-    c.save()
-    c.translate(w*(.42+j*(.12+.47*(x-.5))),h*(.5+j*.43*(y-.5)))
-    if (k===0) {
-      for(let r=step+j*(2+sin(t));r<R;r+=step) circle(c,0,0,r)
-    } else if(k===3) {
-      c.rotate(t*.023*j)
-      for(let i=0;i<164;i++) {
-        c.rotate(tau/164)
-        line(c,0,0,R,0)
-      }
-    } else {
-      c.rotate(k===1 ? (.47+j*(.11+.31*x)) : 0)
-      for(let r=-R;r<R;r+=step) {
-        c.beginPath()
-        for(let u=-R;u<=R;u+=k===2 ? 9:2*R) {
-          const wave = k===2 ? h*.135*sin(u/R*12+j*1.42+t*.52)+h*.067*cos(r/R*11+u*.008) : 0
-          c.lineTo(u,r+wave)
-        }
-        c.stroke()
-      }
-    }
-    c.restore()
-  }
-}
-
 function instrument(parent,plate,state) {
   const section = document.createElement('section')
   const {id,name,records,action,paint} = plate
@@ -436,17 +310,19 @@ function instrument(parent,plate,state) {
   parent.append(section)
   const canvas=section.querySelector('canvas')
   const buttons=section.querySelectorAll('button')
-  const s={k:0,w:0,h:0,x:.5,y:.5,t:0}
+  const s={k:0,w:0,h:0,x:.5,y:.5,t:0,phase:0}
   let tx=.5,ty=.5,dirty=true
   function choose(i) {
+    reel?.choose(i)
     s.k=i
     point(.5,.5)
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
     section.querySelector('h3').textContent=records[i][1]
     section.querySelector('p').textContent=records[i][2]
   }
-  choose(0)
   const select=selection(section,state,choose)
+  const reel=mountReel(section,select)
+  choose(0)
   buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)))
   function point(x,y) {
     tx=clamp(x)
@@ -471,6 +347,12 @@ function instrument(parent,plate,state) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     const dpr=min(devicePixelRatio,2,sqrt(1700000/(w*h)))
     if (!w || !h) return
+    // Navigation must still reach the end stops if painting is unavailable.
+    if(reel){
+      const phase=reel.frame(dt,state.reduced)
+      if(phase!==s.phase)dirty=true
+      s.phase=phase
+    }
     // Both instruments mix offset radial gradients and hundreds of fine
     // strokes. Avoid a first-use GPU pipeline stall during their reveal.
     const cpu=id==='syzygy'||id==='culture'
@@ -483,7 +365,7 @@ function instrument(parent,plate,state) {
       s.h=h
       dirty=true
     }
-    const frozen=state.reduced || (id==='relief' && s.k<3) || (id==='moire' && s.k===1)
+    const frozen=state.reduced || (id==='relief' && s.k<3) || (id==='prism' && s.phase===1)
     if (frozen && !dirty && s.t===0 && s.x===tx && s.y===ty) return
     dirty=false
     const settled=Math.abs(s.x-tx)+Math.abs(s.y-ty)<.0005

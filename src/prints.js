@@ -1,7 +1,7 @@
 import alloy from './alloy.frag?raw'
 import {fullScreen} from './render.js'
 import {fit} from './instruments.js'
-const {sin,cos,PI,pow,hypot,atan2}=Math
+const {sin,cos,PI,pow}=Math
 const tau=2*PI
 const noise=i=>{const x=sin(i*45.271+17.5)*5413;return x-Math.floor(x)}
 
@@ -61,80 +61,6 @@ function warp(c,t,m,x,y){
   }
 }
 
-function ink(c,t,m,x,y){
-  // Integrate short streamlines instead of redrawing a long particle history.
-  c.lineWidth=.0016
-  const wind=t*.22
-  c.globalCompositeOperation='lighter'
-  const swatch=['#419bff','#60fcbe','#ffbc5b','#f09751']
-  for(let i=0;i<1240;i++){
-    let u=noise(i)*4.6-2.3,v=noise(i+4201)*2.3-1.15
-    c.beginPath()
-    c.moveTo(u,v)
-    for(let j=0;j<24;j++){
-      const r=hypot(u-x,v-y)
-      const bend=atan2(v-y,u-x)
-      const a=m===0?sin(v*5+wind)+.55*sin(u*2+v*7+t*.23)
-        :m===1?bend+1.64+.26*sin(6*r+t*.4)
-        :m===2?PI*.5+.9*sin(v*5+t*.25)+1.13*sin(u*4+wind)
-        :-1.62+sin(8*u+wind)+.68*sin(4*v-u+t*.52)
-      const b=a+.65*cos(r*9-t)*Math.exp(-3*r)
-      u+=.017*cos(b)
-      v+=.017*sin(b)
-      c.lineTo(u,v)
-    }
-    c.strokeStyle=i%14===0?'#eaf4ff':swatch[m]
-    c.globalAlpha=.12+.49*pow(.5+.5*sin(i+wind*8),3)
-    c.stroke()
-  }
-}
-const shapes=[
-  [[-.72,.4],[-.31,.2],[-.05,-.67],[.02,.12],[.57,.56],[.29,-.25]],
-  [[-.86,-.11],[-.43,-.49],[-.21,.02],[.52,-.22],[.74,.11],[.35,.48]],
-  [[-.7,-.62],[-.52,.54],[0,.02],[-.7,-.62],[0,.02],[.51,-.46],[.79,.51],[0,.02]],
-  [[-.78,.56],[-.46,.4],[-.12,.33],[.36,.15],[.09,-.4],[.46,-.67],[.77,-.37],[.36,.15]]
-]
-function chart(c,t,m,x,y){
-  c.rotate(.08*sin(t*.5)+x*.12)
-  c.strokeStyle='#183aaf'
-  c.fillStyle='#1438ae'
-  c.lineWidth=.0014
-  for(let i=1;i<=7;i++){
-    c.beginPath()
-    c.arc(0,0,i*.135,0,tau)
-    c.stroke()
-  }
-  c.beginPath()
-  for(let i=0;i<192;i++){
-    const a=i*tau/192
-    const r=i%8===0?.87:.92
-    c.moveTo(r*cos(a),r*sin(a))
-    c.lineTo(.944*cos(a),.944*sin(a))
-  }
-  c.stroke()
-  for(let i=0;i<320;i++){
-    const a=noise(i)*tau,r=noise(i+60)*.91
-    const d=.001+.004*noise(41*i)
-    c.fillRect(r*cos(a),r*sin(a),d,d)
-  }
-  const nodes=shapes[m]
-  c.lineWidth=.005
-  c.beginPath()
-  nodes.forEach(([u,v])=>c.lineTo(u,v))
-  c.stroke()
-  nodes.forEach(([u,v],i)=>{
-    c.fillStyle=i===2?'#f33a12':'#0b3298'
-    c.beginPath()
-    c.arc(u,v,.018+.009*sin(i+t*2+y),0,tau)
-    c.fill()
-    c.fillRect(u-.04,v-.002,.08,.004)
-    c.fillRect(u-.002,v-.04,.004,.08)
-  })
-  c.rotate(t*.44+y*.5)
-  c.fillStyle='#ff3219'
-  c.fillRect(0,0,.91,.004)
-}
-
 function drops(c,t,m,x,y){
   for(let i=0;i<9;i++){
     const a=i*2.61+t*.52
@@ -170,7 +96,7 @@ export function print(canvas,id,cpuOnly=false){
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false})
     if(gl)return metallic(canvas,gl)
   }
-  const painter={signals:oscillator,drift:ink,corridor:warp,chart,alloy:drops}[id]
+  const painter={signals:oscillator,corridor:warp,alloy:drops}[id]
   const c=canvas.getContext('2d')
   if(!c)return null
   return (t,m,x,y)=>{

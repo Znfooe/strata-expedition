@@ -1,0 +1,73 @@
+// An exhibit can borrow vertical navigation. Only a *new* gesture, after
+// the final frame has landed, may hand control back to the gallery.
+const reels=new WeakMap()
+export function advanceReel(room,dir,pixels=120,continuation=false){
+  return reels.get(room)?.(dir,pixels,continuation) ?? false
+}
+
+export function mountReel(room,select){
+  const life=room.id==='culture'
+  if(!life && room.id!=='prism')return undefined
+  const guide=room.querySelector('.ph-guide')
+  let value=0, start=0, target=0, elapsed=0, shown=-1
+  const end=life?3:1
+  let input
+  guide.innerHTML='<span></span><output></output>'
+  const hint=guide.firstElementChild
+  const output=guide.querySelector('output')
+  if(!life){
+    input=document.createElement('input')
+    Object.assign(input,{id:'assembly',type:'range',min:'0',max:'100',value:'0'})
+    input.setAttribute('aria-label','Assemble the portrait')
+    input.addEventListener('input',()=>seek(Number(input.value)/100))
+    guide.append(input)
+    output.setAttribute('aria-live','off')
+    drawGauge()
+  }
+
+  function drawGauge(){
+    const pct=value===0||value===1?value*100:Math.max(1,Math.min(99,Math.round(value*100)))
+    if(shown===pct)return
+    shown=pct
+    room.dataset.assembled=String(pct)
+    hint.textContent=pct===100?'Scroll back to scatter':'Scroll to assemble'
+    output.textContent=pct+'%'
+    guide.style.setProperty('--filled',pct+'%')
+  }
+  function seek(next){
+    if(next===target)return
+    start=value
+    elapsed=0
+    target=next
+    if(!life)input.value=String(Math.round(target*100))
+  }
+  function choose(i){
+    if(!life)return
+    seek(i)
+    room.dataset.stage=String(i+1)
+    room.style.setProperty('--stage',String(i))
+    output.textContent='0'+(i+1)+' / 04'
+    hint.textContent=i===end?'Scroll up to reverse':'Scroll through stages'
+  }
+
+  reels.set(room,(dir,pixels,continuation)=>{
+    if(life && continuation)return true
+    const next=life?Math.max(0,Math.min(end,target+dir)):
+      Math.max(0,Math.min(480,target*480+dir*Math.min(160,pixels)))/480
+    if(next===target)return continuation || value!==target
+    if(life)select(next)
+    else seek(next)
+    return true
+  })
+  function frame(dt,reduced){
+    if(value!==target){
+      elapsed+=dt
+      const p=reduced?1:Math.min(1,elapsed/(life ? .38 : .32))
+      const ease=life?p*p*(3-2*p):1-(1-p)**3
+      value=p===1?target:start+(target-start)*ease
+      if(!life)drawGauge()
+    }
+    return value
+  }
+  return {choose,frame}
+}

@@ -27,11 +27,12 @@ beforeEach(()=>{
 })
 afterEach(()=>{vi.restoreAllMocks();vi.clearAllMocks()})
 
-test('the directory follows the sixteen stations and all 63 reading titles change independently',()=>{
+test('the directory follows the thirteen stations and all 51 reading titles change independently',()=>{
   const state={reduced:false}
   const {rooms,frame}=gallery(state)
   expect(rooms.map(r=>r.id)).toEqual([...get('directory').children].map(b=>b.dataset.to))
-  expect(rooms).toHaveLength(16)
+  expect(rooms.map(r=>r.id)).toEqual('signals relief alloy deflection mail syzygy corridor culture manifest prism horizon shutter echoes'.split(' '))
+  for(const count of document.querySelectorAll('[data-exhibit-count]'))expect(count.textContent).toBe('13')
   expect(get('exhibits').querySelectorAll('img,video')).toHaveLength(0)
   const seen=new Set()
   let t=0
@@ -55,11 +56,11 @@ test('the directory follows the sixteen stations and all 63 reading titles chang
     }
     if(!room.matches('.print'))frame(t,.016,room,.5,true)
   }
-  expect(seen.size).toBe(63)
+  expect(seen.size).toBe(51)
   expect(context.stroke).toHaveBeenCalled()
   expect(get('manifest').querySelector('.flaps').textContent).toContain('MISSING')
   expect(get('shutter').querySelector('.blades i').dataset.print).toBe('Align')
-  expect(exhibits.flatMap(e=>e.items).length+finale.items.length).toBe(35)
+  expect(exhibits.flatMap(e=>e.items).length+finale.items.length).toBe(27)
 })
 test('echoes uses 63,360 shared vertices, skips strips in a burst, and accepts explicit controls',()=>{
   const gl=hardware()

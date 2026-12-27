@@ -1,6 +1,6 @@
 # STRATA
 
-STRATA 4 是一个分为五个独立视图的交互远征站。前四区共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 16 件作品共 63 项（15 × 4 个观测条目、3 种点云形态），合计 78 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
+STRATA 5 是一个分为五个独立视图的交互远征站。前四区共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 13 件作品共 51 项（12 × 4 个观测条目、3 种点云形态），合计 66 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
 
 ## 玩法
 
@@ -10,7 +10,14 @@ STRATA 4 是一个分为五个独立视图的交互远征站。前四区共 15 �
 2. Atlas：切换 Aurelia、Nivalis、Umbra，看由程序实时着色的风暴、冰裂纹与吸积盘。拖动旋转，± 调整 0.6 至 1.4 倍；聚焦星球后也可以用方向键。无 WebGL 时回退风景局部示意。
 3. Field notes：打开任一条目，左右键翻页，Esc 关闭。三篇远征影像与三篇动态曲线研究交错展开。手记里的三个频点用于最后的接收器。
 4. Receiver：拖动调谐标尺或点 Seek signal 解锁三条消息和接收器下方的最终日志。仅当前页面计数，无需麦克风权限。
-5. Exhibits：从顶部直达展厅，或开 Index 选任一幕。按顺序是波形记忆、地壳切片、液态金属、引力排字、未寄出的信、食相仪、空间航道、微观培养皿、机械翻牌、光学碎片、流场、双频地平线、日光百叶、干涉纹、失落星图及 Echoes。各幕有独立交互和文本；Echoes 按住画布散开、横拖旋转、松手聚合，也可用 Disperse / Reassemble 按钮。
+5. Exhibits：从顶部直达展厅，或开 Index 选任一幕。按顺序是波形记忆、地壳切片、液态金属、引力排字、未寄出的信、食相仪、空间航道、微观培养皿、机械翻牌、光学碎片、双频地平线、日光百叶及 Echoes。各幕有独立交互和文本；Echoes 按住画布散开、横拖旋转、松手聚合，也可用 Disperse / Reassemble 按钮。
+
+### 展厅内的滚动交互
+
+- 第 08 件 Living archive（#/exhibits/culture）：向下滚动依次进入 Spore、Colony、Bloom、Drift，也可点选或反向回看。显微镜中细胞从 1 个到 2 个、7 个、23 个，读数与选中态同步。
+- 第 10 件 Fracture lab（#/exhibits/prism）：滚动或拖动进度尺，把 342 个三角形拼成原创歌手肖像，反向滚动可拆开。四种材质共用同一组终点，换色保留拼合进度。
+- 短屏先正常滚到边缘。每次手势累计 44px 触发，间隔超过 175ms 或换向算新手势。显微镜一次手势一个阶段；碎片按纵向距离累计，480px 为全程，单事件最多推进 160px。还可用上下键、Page Up / Page Down 或纵滑。抵达端点且动作完成后，再同向操作才离开；左右键、下栏导航和空白区横滑可跳过。回访保留进度，刷新重置。
+- src/reels.js 管理局部播放和换站边界；src/culture.js 实时模拟分裂、出芽与漂移；src/portrait.js 直接绘制原创几何网格，无肖像贴图。
 
 ## 本地运行
 
@@ -24,14 +31,14 @@ npm run dev
 
 首次预载会等待图像解码、字体和首帧，慢资源 9 秒后放行。Journey 内用滚轮、竖向滑动、方向键、底部刻度尺或箭头换幕；按住画面横拖，松手后有惯性与回弹。在 Index 选择章节，Esc 关闭。Sound 默认为关，开启后用 Web Audio 实时模拟风与海浪，不依赖音乐或外部服务。
 
-展厅一次显示一件作品。底部箭头循环前后换件，16 段进度尺可直接定位；方向键、Home / End、Page Up / Page Down、空白区横滑也可浏览。纵向先阅读本件内容，在边缘再次滑动或滚轮累计 44px 才换件，首尾不自动跳转。交互画布优先处理自己的方向键。点作品内部选项可切换观测内容。
+展厅一次显示一件作品。底部箭头循环前后换件，13 段进度尺可直接定位；方向键、Home / End、Page Up / Page Down、空白区横滑也可浏览。纵向先阅读本件内容，在边缘再次滑动或滚轮累计 44px 才换件，首尾不自动跳转。交互画布优先处理自己的方向键。点作品内部选项可切换观测内容。
 
 ## 构建、验证、部署
 
 - 依次执行 `npm run lint`、`npm run typecheck`、`npm audit`、`npm test`、`npm run build`，最后 `npm run preview` 预览静态构建。覆盖分母为 src 下全部 JS，GLSL 在独立浏览器测试验证，不计入 JS 行覆盖。
 - Vite 输出为 `dist`。Vercel 项目根目录选此目录，框架 Vite、构建 `npm run build`、输出 `dist`。无 API、Serverless、数据库、外部字体、运行时 CDN、跟踪器或环境变量。详见 [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) 和 [Hobby 额度](https://vercel.com/docs/plans/hobby)。只有本地构建，没有推送、部署或开通服务。
 - 运行时静态文件仅为构建后的 HTML、JS、CSS、字体、WebP、图标及许可证。调整实时全景请编辑 src/terrain.glsl；替换 public 中同名素材仅影响归档、预览图或降级。手工复制部署包只需 dist 的内容。
-- 上一个已审核版本 c4df729。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
+- 上一个已审核版本 9f11fc6。回退时可在独立目录检出该提交重新构建或切回对应静态包。不要将本地证据目录 reports 推送到公共仓库。
 
 ## 分层与视觉
 
@@ -39,7 +46,7 @@ npm run dev
 - src/motion.js：角速度、阻尼弹簧、速度衰减与取景。src/input.js：指针捕获与跟随。src/scroll.js：ScrollTrigger 钉住舞台，原生滚动是相机、转场、标题和刻度尺的共同进度源。
 - src/render.js、src/terrain.glsl 与 src/world.frag：双遍 WebGL。先用确定性噪声在离屏帧缓冲渲染山脊、冰海、沙丘、行者和三种天体，再以视差镜头、光谱、速度色散和 src/passage.glsl 的两个极坐标隧道合成。WebGL 首屏不上传照片。保留原有 WebP 供索引、手记、社交封面及无 WebGL 降级。连续滚动每次镜头推进不超过 0.035 幕，跨区和首尾选择在遮罩下重定位。
 - src/routes.js、src/routes.css：五路哈希导航、记录历史、展厅翻页和方向遮罩。仅在 Journey 开启滚动钉住；展品换场先预绘来件，再裁切揭幕并收回上一件。src/selection.js 在作品内部按内容使用波形、百叶、光圈等遮罩；WebGL 展品保留自身的连续形变。
-- src/exhibits.js、src/phenomena.js 调度当前展品的实时画面，src/prints.js 绘制矢量场、航道和星图，src/alloy.frag 用距离场渲染液滴，src/sculpture.js 以同一组 63,360 个顶点在三种拓扑间映射，无 WebGL 时降采样至 12,288 个点。
+- src/exhibits.js、src/phenomena.js 调度当前展品的实时画面，src/prints.js 绘制波形、航道和液体降级效果，src/alloy.frag 用距离场渲染液滴，src/sculpture.js 以同一组 63,360 个顶点在三种拓扑间映射，无 WebGL 时降采样至 12,288 个点。
 - src/atlas.js 与 src/orbits.frag：正常渲染仅输入算法生成的 256² 噪声查找表和姿态参数，不采样照片。src/instruments.js 绘制三种动态曲线及调谐地形。src/archive.js 保存原创虚构手记和观测参数，不是天文测量数据。
 - src/main.js：预加载、字幕、目录、遮罩、焦点与音效；src/audio.js 合成两层带通风噪。Mask / Clip Transition 为 370ms，滚动时长随用户手势，非手势跨幕推进给足镜头移动时间。系统减少动效时关闭镜头、色散、惯性、自定义光标及 CSS 位移动画，保留淡变。
 - [美术提示词](docs/artwork.md) · [技能和流程](docs/workflow.md)

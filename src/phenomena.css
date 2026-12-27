@@ -119,14 +119,28 @@
 .station.phenomenon:where(#culture) h2 { left:59%; width:4.3em; top:18%; font-size:calc(var(--face)*.82); }
 .station.phenomenon:where(#culture) .ph-reading { left:59%; top:51%; bottom:auto; width:34%; color:#d8e8cc; }
 .station.phenomenon:where(#culture) h3 { font:italic 500 1.86em/1.05 Georgia,serif; color:#d6fc71; }
-.station.phenomenon:where(#culture) .ph-options { left:59%; bottom:13%; border-top:1px solid #d6fc7155; }
-.station.phenomenon:where(#culture) button { padding:.1em .8em; font:500 var(--caption)/1.2 Plex,monospace; }
-.station.phenomenon:where(#culture) button[aria-pressed=true] { box-shadow:inset 0 3px #d6fc71; color:white; }
-.station.phenomenon:where(#culture) .ph-guide { right:auto; left:var(--pad); color:#a0b878; }
+.station.phenomenon:where(#culture) .ph-options { left:59%; bottom:9%; width:34%; gap:0; }
+#culture .ph-options::before,#culture .ph-options::after {
+  content:""; position:absolute; inset:0 0 auto; height:1px; background:#d6fc7155;
+}
+#culture .ph-options::after {
+  width:25%; height:3px; background:currentColor; transform:translateX(calc(var(--stage)*100%));
+  transition:transform .38s var(--ease);
+}
+.station.phenomenon:where(#culture) button { flex:1; color:#a8bd86; padding:.8em 0 .45em; font:500 clamp(15px,1.21vw,22px)/1.2 Geist,sans-serif; }
+.station.phenomenon:where(#culture) button[aria-pressed=true] { color:#f1ffcf; }
+.station.phenomenon:where(#culture) .ph-guide { left:59%; width:34%; bottom:calc(9% + max(60px,3.6vw)); }
+:is(#culture,#prism) .ph-guide { display:flex; justify-content:space-between; align-items:center; }
+:is(#culture,#prism) .ph-guide span { display:flex; gap:.8em; align-items:center; }
+:is(#culture,#prism) .ph-guide span::before {
+  content:''; width:.55em; height:.55em; border-right:1.5px solid; border-bottom:1.5px solid;
+  transform:translateY(-.12em) rotate(45deg); transition:transform .22s var(--ease);
+}
+:is(#culture[data-stage="4"],#prism[data-assembled="100"]) .ph-guide span::before { transform:translateY(.12em) rotate(225deg); }
 
 /* An exploded optical assembly over cold paper. */
 .station.phenomenon:where(#prism) { color:#112034; background:#e4ecf1; }
-.station.phenomenon:where(#prism) canvas { top:7%; height:90%; left:26%; width:74%; cursor:ew-resize; }
+.station.phenomenon:where(#prism) canvas { top:11%; height:78%; left:29%; width:68%; cursor:ew-resize; }
 .station.phenomenon:where(#prism) h2 {
   top:calc(var(--roof) + 6.5%); width:4.45em; font-size:calc(var(--face)*1.04); font-weight:500;
   letter-spacing:-.075em; transform:rotate(-8deg); transform-origin:0 50%;
@@ -136,6 +150,14 @@
 .station.phenomenon:where(#prism) button::before { content:counter(choice,decimal-leading-zero); font:500 var(--caption)/1.2 Plex,monospace; }
 .station.phenomenon:where(#prism) button[aria-pressed=true] { color:#0754d7; border-top:2px solid; }
 .station.phenomenon:where(#prism) .ph-reading { bottom:var(--floor); width:30%; }
+.station.phenomenon:where(#prism) .ph-guide { bottom:2.5%; width:clamp(252px,26vw,470px); }
+#prism .ph-guide { flex-wrap:wrap; pointer-events:auto; color:#103e80; }
+#assembly {
+  appearance:none; width:100%; height:32px; margin:0; padding:0; border:0; cursor:ew-resize;
+  background:linear-gradient(to right,#0754d7 var(--filled),#11355144 var(--filled)) center/100% 2px no-repeat;
+}
+#assembly::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border-radius:50%; background:#0754d7; }
+#assembly::-moz-range-thumb { width:12px; height:12px; border:none; border-radius:50%; background:#0754d7; }
 
 /* Thermal panorama. The same silhouette continues under the divider. */
 .station.phenomenon:where(#horizon) { background:#090f1c; }
@@ -147,16 +169,9 @@
 .station.phenomenon:where(#horizon) button { border-radius:3em; border:1px solid #fff7; }
 .station.phenomenon:where(#horizon) button[aria-pressed=true] { color:#051331; background:white; }
 
-/* Kinetic print: an oversized field cut by the paper edge. */
-.station.phenomenon:where(#moire) { color:#101010; background:#fff; }
-.station.phenomenon:where(#moire) canvas { width:64%; height:calc(100% - var(--roof)); top:var(--roof); right:0; border-radius:50% 0 0 50%; }
-.station.phenomenon:where(#moire) h2 { text-transform:uppercase; color:#e52c0b; font-size:calc(var(--face)*.78); font-weight:780; letter-spacing:-.075em; background:white; padding-right:.18em; }
-.station.phenomenon:where(#moire) .ph-options { flex-direction:column; bottom:36%; }
-.station.phenomenon:where(#moire) button { font-size:1.7em; font-weight:780; letter-spacing:-.065em; justify-content:start; padding:.12em 0; }
-.station.phenomenon:where(#moire) button[aria-pressed=true] { color:#e52c0b; text-decoration:line-through; }
-.station.phenomenon:where(#moire) .ph-reading { bottom:var(--floor); }
-.station.phenomenon:where(#moire) .ph-guide { color:#101010; background:white; padding:6px; }
-
+@media (min-width:851px) and (max-height:820px) {
+  #prism.phenomenon .ph-options { bottom:28%; }
+}
 @media (max-width:850px) {
   .station.phenomenon {
     --face:clamp(36px,9.8vw,58px);
@@ -194,16 +209,16 @@
   #syzygy.phenomenon .ph-guide { left:50%; transform:translateX(-50%); }
   #syzygy.phenomenon.station button { flex:none; width:44px; height:44px; font-size:17px; }
   #culture.phenomenon h2 { left:auto; right:var(--pad); }
-  #culture.phenomenon .ph-options { bottom:164px; }
+  #culture.phenomenon .ph-options { bottom:158px; }
   #culture.phenomenon .ph-reading { bottom:var(--floor); }
+  #culture.phenomenon .ph-guide { width:90%; bottom:210px; }
+  #culture.phenomenon canvas { top:139px; height:calc(100% - 378px); }
   #prism.phenomenon h2 { top:100px; transform:rotate(-4deg); transform-origin:50%; }
-  #prism.phenomenon .ph-guide { left:auto; right:var(--pad); }
+  #prism.phenomenon .ph-guide { left:var(--pad); width:90%; bottom:201px; }
+  #prism.phenomenon canvas { top:150px; height:calc(100% - 409px); }
   #horizon.station.phenomenon canvas { top:148px; height:calc(100% - 349px); }
   #horizon.station.phenomenon button { border:none; }
-  #moire.station.phenomenon h2 { top:104px; font-size:calc(var(--face)*1.07); }
-  #moire.station.phenomenon canvas { top:131px; height:calc(100% - 384px); border-radius:0; }
-  #moire.station.phenomenon button { font-size:1.27em; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .phenomenon button { transition:none; }
+  .phenomenon button,#culture .ph-options::after,:is(#culture,#prism) .ph-guide span::before { transition:none; }
 }
