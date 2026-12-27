@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#dce1e7" />
+  <title>STRATA · A journey in three chapters</title>
+  <meta name="description" content="Follow a solitary traveler across a summit, an ice sea and the edge of a black hole. An interactive landscape in three chapters." />
+  <meta property="og:title" content="STRATA · A journey in three chapters" />
+  <meta property="og:image" content="/ascent.webp" />
+  <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+  <link rel="preload" as="image" href="/ascent.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 36">
+      <path d="M0 33 18 3h6L6 33zm10 0L28 3h6L16 33zm10 0 13.5-22.5L44 33H20Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 18l6-6-6-6" />
+    </symbol>
+    <symbol id="mouse" viewBox="0 0 24 24">
+      <path d="M6 7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V7M12 7v4"/>
+    </symbol>
+  </svg>
+
+  <main id="stage" aria-label="Strata, an interactive journey" inert>
+    <div class="world" role="img" id="world">
+      <div class="plates"></div>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <header>
+      <button class="brand" aria-label="Strata, return to the beginning">
+        <svg aria-hidden="true"><use href="#mark"/></svg>STRATA
+      </button>
+      <div class="actions">
+        <button id="sound" aria-pressed="false">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="sound-label">Sound off</span>
+        </button>
+        <button id="open" aria-controls="index" aria-haspopup="dialog">
+          Index <span class="menu-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+    <section class="chapter" aria-live="polite" aria-atomic="true">
+      <div class="eyebrow">Chapter <span id="number">01</span></div>
+      <h1>Ascent</h1>
+      <p id="story"></p>
+    </section>
+    <nav aria-label="Chapter navigation">
+      <button id="explore">
+        <svg class="icon wheel" aria-hidden="true"><use href="#mouse"/></svg>
+        <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg>
+        <span>Scroll to explore</span>
+      </button>
+      <div class="timeline">
+        <span aria-hidden="true">01</span>
+        <div class="rail">
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="needle" aria-hidden="true"></div>
+          <input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Journey progress" />
+        </div>
+        <span aria-hidden="true">03</span>
+      </div>
+      <div class="arrows">
+        <button class="round" id="prev" aria-label="Previous chapter">
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+        <button class="round" id="next" aria-label="Next chapter">
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <dialog id="index" aria-labelledby="index-title">
+    <div class="index-head">
+      <h2 id="index-title">Chapter index</h2>
+      <button id="close" autofocus>Close <span class="menu-icon" aria-hidden="true"></span></button>
+    </div>
+    <div class="entries"></div>
+    <p class="index-help">Drag the landscape to shift your view. Use the arrow keys to change chapters.</p>
+    <div id="menu-cursor"></div>
+  </dialog>
+
+  <div class="curtain" aria-hidden="true"></div>
+  <div class="loader" role="progressbar" aria-label="Loading landscapes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>STRATA</div>
+    <div class="load-status"><div class="track"></div><span>0%</span></div>
+  </div>
+  <div id="cursor" aria-hidden="true"><span>Drag</span></div>
+  <noscript><style>.loader{display:none}</style>Enable JavaScript to explore STRATA.</noscript>
+</body>
+</html>

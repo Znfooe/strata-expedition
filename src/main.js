@@ -1,0 +1,221 @@
+import { chapters, preload } from './chapters.js'
+import { createAir } from './audio.js'
+import { compose, Motion, follow } from './motion.js'
+import { createView } from './render.js'
+import { createScroll } from './scroll.js'
+import { pointerInput } from './input.js'
+
+const get = id => document.getElementById(id)
+const media = matchMedia('(prefers-reduced-motion: reduce)')
+const state = { target:0, position:0, reduced:media.matches, menu:false, seeking:false }
+const ease = 'cubic-bezier(.2,.8,.2,1)'
+const format = i => '0' + (i+1)
+const stage = get('stage')
+const world = get('world')
+const canvas = world.querySelector('canvas')
+const plates = chapters.map(() => {
+  const image = new Image()
+  image.alt = ''
+  image.draggable = false
+  document.querySelector('.plates').append(image)
+  return image
+})
+const menu = /** @type {HTMLDialogElement} */ (get('index'))
+const scrub = /** @type {HTMLInputElement} */ (get('scrub'))
+const loader = document.querySelector('.loader')
+const cursor = get('cursor')
+const chapter = /** @type {HTMLElement} */ (document.querySelector('.chapter'))
+const arrow = document.querySelector('#next svg')
+const sound = get('sound')
+const motion = new Motion()
+const air = createAir()
+let active = -1, busy = false, audible = false, scroll, view, updateCursor
+
+const entries = chapters.map(({ image, name },i) => {
+  const entry = document.createElement('button')
+  entry.className = 'entry'
+  entry.innerHTML = '<span>'+format(i)+'</span><img alt="" src="'+image+'"><strong>'+name+'</strong>'
+  entry.append(arrow.cloneNode(true))
+  entry.onclick = () => closeMenu(i)
+  menu.querySelector('.entries').append(entry)
+  return entry
+})
+document.querySelector('.ticks').innerHTML = '<i></i>'.repeat(51)
+
+function label(i) {
+  const data = chapters[i]
+  active = i
+  get('number').textContent = format(i)
+  document.querySelector('h1').textContent = data.name
+  get('story').textContent = data.story
+  world.setAttribute('aria-label',data.alt)
+  entries.forEach((el,j) => el.toggleAttribute('aria-current',j===i))
+  entries[i].setAttribute('aria-current','step')
+  get('explore').classList.toggle('restart', i===2)
+  get('explore').querySelector('span').textContent = i===2 ? 'Back to start' : 'Scroll to explore'
+  scrub.setAttribute('aria-valuetext','Chapter '+(i+1)+': '+data.name)
+}
+
+const needle = /** @type {HTMLElement} */ (document.querySelector('.needle'))
+let changed = true
+function paint(time) {
+  const { position, reduced } = state
+  const {index,offset,visible} = compose(position)
+  if (active !== index) label(index)
+  if (changed) {
+    chapter.style.opacity = String(visible)
+    world.style.setProperty('--dusk',String(Math.max(0, position-1)))
+    chapter.style.translate = reduced ? 'none' : '0 '+(-offset*13)+'vh'
+    needle.style.left = position*50+'%'
+    if (!state.seeking) scrub.value = String(position)
+    changed = false
+  }
+  view.paint(position,motion,time,reduced)
+}
+
+let last = 0, lastDraw = -100
+function frame(now) {
+  const dt = Math.min(.08,(now-last)/1000)
+  last = now
+  const old = state.position
+  state.position = follow(old,state.target,state.reduced ? 28 : 12,dt)
+  changed ||= state.position !== old
+  motion.step(dt,state.reduced)
+  updateCursor(dt)
+  const moving = changed || motion.drag || motion.yaw || motion.dispersion || motion.x !== motion.px || motion.y !== motion.py
+  if (moving || (!state.menu && now-lastDraw >= (state.reduced ? 500 : 40))) {
+    paint(now/1000)
+    lastDraw = now
+  }
+  if (audible) air.update(state.position,now/1000,motion.dispersion)
+  requestAnimationFrame(frame)
+}
+
+async function mask(el, entering) {
+  const [start,end] = entering ? ['100% 0 0','0% 0 0'] : ['0 0 0%','0 0 100%']
+  const keyframes = state.reduced
+    ? {opacity:entering?[0,1]:[1,0]}
+    : {clipPath:['inset('+start+')','inset('+end+')']}
+  await el.animate(keyframes,{duration:state.reduced?145:370,easing:ease}).finished
+}
+
+function jump(index) {
+  scroll.go(index,true)
+  changed = true
+  paint(performance.now()/1000)
+}
+
+async function navigate(index) {
+  if (busy || state.menu) return
+  if (index >= 0 && index <= 2 && Math.abs(index-state.position) < 1.8) {
+    scroll.go(index)
+  } else {
+    busy = true
+    const curtain = document.querySelector('.curtain')
+    curtain.setAttribute('style','visibility:visible')
+    await mask(curtain,true)
+    jump((index+3)%3)
+    await mask(curtain,false)
+    curtain.removeAttribute('style')
+    busy = false
+  }
+}
+
+async function openMenu() {
+  if (busy || state.menu) return
+  busy = state.menu = true
+  scroll.stop()
+  menu.showModal()
+  get('menu-cursor').append(cursor)
+  await mask(menu,true)
+  busy = false
+}
+
+async function closeMenu(index = active) {
+  if (busy || !state.menu) return
+  busy = true
+  jump(index)
+  await mask(menu,false)
+  menu.close()
+  document.body.append(cursor)
+  get('open').focus({preventScroll:true})
+  busy = state.menu = false
+}
+
+function bindNavigation() {
+  get('open').onclick = openMenu
+  get('close').onclick = () => closeMenu()
+  menu.oncancel = e => { e.preventDefault(); closeMenu() }
+  document.querySelector('button.brand').addEventListener('click',() => navigate(0))
+  get('explore').onclick = get('next').onclick = () => navigate(active+1)
+  get('prev').onclick = () => navigate(active-1)
+  scrub.onpointerdown = () => { scroll.stop(); state.seeking = true }
+  scrub.oninput = () => scroll.set(Number(scrub.value))
+  const settle = () => {
+    state.seeking = false
+    scroll.go(Math.round(Number(scrub.value)))
+  }
+  scrub.onchange = scrub.onpointercancel = settle
+  scrub.onpointerup = settle
+  window.addEventListener('keydown',e => {
+    if (state.menu || busy || e.metaKey || e.ctrlKey || e.altKey) return
+    const destinations = {
+      ArrowRight:active+1, ArrowLeft:active-1, Home:0, End:2,
+      ArrowUp:Math.max(0,active-1), ArrowDown:Math.min(2,active+1)
+    }
+    if (Object.hasOwn(destinations,e.key)) {
+      e.preventDefault()
+      navigate(destinations[e.key])
+    }
+  })
+  sound.onclick = async () => {
+    if (sound.hasAttribute('aria-busy')) return
+    sound.setAttribute('aria-busy','true')
+    try {
+      await air.enable(!audible)
+      audible = !audible
+      sound.setAttribute('aria-pressed',String(audible))
+      get('sound-label').textContent = audible ? 'Sound on' : 'Sound off'
+    } catch {
+      get('sound-label').textContent = 'Sound unavailable'
+      sound.setAttribute('disabled','')
+    } finally {
+      sound.removeAttribute('aria-busy')
+    }
+  }
+}
+
+async function start() {
+  let progress = 0
+  const started = performance.now()
+  const show = () => {
+    const elapsed = performance.now()-started
+    const value = Math.floor(100 * Math.min(progress,state.reduced ? 1 : elapsed/560))
+    loader.setAttribute('aria-valuenow',String(value))
+    loader.querySelector('span').textContent = value+'%'
+    loader.querySelector('.track').setAttribute('style','--progress:'+value/100)
+    if (value < 100) requestAnimationFrame(show)
+  }
+  show()
+  await preload(plates,p => { progress = Math.max(progress,p*.9) })
+  view = createView(canvas,plates)
+  updateCursor = pointerInput(world,cursor,motion,state)
+  scroll = createScroll(stage,state)
+  media.addEventListener('change', () => {
+    state.reduced = media.matches
+    document.documentElement.classList.remove('custom')
+    changed = true
+  })
+  new ResizeObserver(() => { view.resize(); changed = true }).observe(stage)
+  bindNavigation()
+  frame(performance.now())
+  progress = 1
+  while (loader.getAttribute('aria-valuenow') !== '100') {
+    await new Promise(resolve => requestAnimationFrame(resolve))
+  }
+  stage.inert = false
+  await mask(loader,false)
+  loader.remove()
+}
+
+start()

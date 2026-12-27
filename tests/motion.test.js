@@ -1,0 +1,60 @@
+import { expect, test } from 'vitest'
+import { Motion, compose, framing, land } from '../src/motion.js'
+
+test('optical response scales with actual speed and comes to rest', () => {
+  const m = new Motion()
+  m.point(0,0,10)
+  expect(m.dispersion).toBe(0)
+  m.point(.05,0,60)
+  const slow = m.dispersion
+  m.point(.5,-.5,80)
+  expect(m.dispersion).toBeGreaterThan(slow)
+  for (let i = 0; i < 75; i++) m.step(1/60, false)
+  expect(m.dispersion).toBe(0)
+  expect(m.x).toBeCloseTo(.5)
+  expect(m.y).toBeCloseTo(-.5)
+})
+test('momentum carries the camera past the release angle and the spring recenters it', () => {
+  const m = new Motion()
+  m.start(40, 0)
+  m.pull(260, 60, 1000)
+  const angle = m.yaw
+  expect(angle).toBeGreaterThan(0)
+  m.step(.016, false)
+  expect(m.yaw).toBe(angle)
+  m.release(61)
+  m.step(.016, false)
+  expect(m.yaw).toBeGreaterThan(angle)
+  for (let i=0;i<150;i++) m.step(.016,false)
+  expect(m.yaw).toBe(0)
+  m.start(250, 100)
+  m.pull(-999, 120, 300)
+  expect(m.yaw).toBeGreaterThanOrEqual(-.55)
+  m.release(600)
+  expect(m.velocity).toBe(0)
+  m.step(1, true)
+  expect(m.yaw).toBe(0)
+})
+test('frame is continuous and pins the focus of each composition inside the viewport', () => {
+  for (const ratio of [.42,.55,.78,.91,1,1.25,1.6,1.8,2.3,3]) {
+    const [x,y,w,h] = framing(ratio)
+    expect(x).toBeLessThan(0)
+    expect(x+w).toBeGreaterThan(1)
+    expect(x+w*.828).toBeLessThan(.97)
+    expect(x+w*.708).toBeGreaterThan(.2)
+    expect(y+h*.16).toBeGreaterThan(.09)
+    expect(y+h*.8).toBeLessThan(.95)
+  }
+  expect(compose(0).index).toBe(0)
+  expect(compose(1).visible).toBe(1)
+  expect(compose(.5).visible).toBe(0)
+  expect(compose(2).first).toBe(1)
+  expect(compose(2).index).toBe(2)
+  expect(compose(2).t).toBe(1)
+})
+test('snap settles near stops and follows the gesture elsewhere', () => {
+  expect(land(0.05,1)).toBe(0)
+  expect(land(.14,1)).toBe(1)
+  expect(land(1.75,-1)).toBe(1)
+  expect(land(1.95,-1)).toBe(2)
+})
