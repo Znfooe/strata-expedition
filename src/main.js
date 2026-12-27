@@ -255,7 +255,7 @@ async function start() {
     if (value < 100) requestAnimationFrame(show)
   }
   show()
-  await preload(plates,p => { progress = Math.max(progress,p*.9) })
+  await preload(plates,p => { progress = Math.max(progress,p*.75) })
   view = createView(canvas,plates)
   for (const event of ['webglcontextlost','webglcontextrestored']) {
     canvas.addEventListener(event, () => { changed = true })
@@ -263,6 +263,7 @@ async function start() {
   updateCursor = pointerInput(world,cursor,motion,state)
   scroll = createScroll(stage,state)
   sections = expedition(state,mask,scroll,()=>active)
+  await sections.warm()
   media.addEventListener('change', () => {
     state.reduced = media.matches
     sections.refresh()

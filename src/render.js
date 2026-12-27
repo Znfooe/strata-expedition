@@ -9,18 +9,46 @@ const vertex = `
     gl_Position = vec4(position,0.,1.);
   }`
 
-export function fullScreen(gl,fragment) {
+function submit(gl,fragment) {
   const program = gl.createProgram()
+  const stages=[]
   for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
     const shader = gl.createShader(type)
     gl.shaderSource(shader,source)
     gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
+    stages.push(shader)
     gl.attachShader(program,shader)
-    gl.deleteShader(shader)
   }
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
+  return {program,stages}
+}
+
+export function fullScreen(gl,fragment) {
+  return activate(gl,submit(gl,fragment))
+}
+
+export async function warmScreen(gl,fragment) {
+  const extension=gl.getExtension('KHR_parallel_shader_compile')
+  const job=submit(gl,fragment)
+  // Both compile and link status reads can block. Poll only completion
+  // while the loader is painting, with the regular link check as fallback.
+  const deadline=performance.now()+4000
+  while(extension && !gl.getProgramParameter(job.program,extension.COMPLETION_STATUS_KHR)
+      && !gl.isContextLost() && performance.now()<deadline) {
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+  }
+  return activate(gl,job)
+}
+
+function activate(gl,{program,stages}) {
+  try {
+    for(const shader of stages) {
+      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
+    }
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
+  } finally {
+    for(const shader of stages) gl.deleteShader(shader)
+  }
   gl.useProgram(program)
   const loc = name => gl.getUniformLocation(program,name)
   const pos = gl.getAttribLocation(program,'position')

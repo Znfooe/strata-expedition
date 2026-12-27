@@ -77,5 +77,5 @@ export function expedition(state,mask,scroll,active) {
     refresh()
     frame(performance.now(),0,true)
   }
-  return {frame,refresh,prepare}
+  return {frame,refresh,prepare,warm:orbit.warm}
 }

@@ -6,7 +6,7 @@ import {logbook} from '../src/logbook.js'
 import {notes} from '../src/archive.js'
 import {expedition} from '../src/expedition.js'
 
-vi.mock('../src/render.js',()=>({fullScreen:()=>name=>name}))
+vi.mock('../src/render.js',()=>({fullScreen:()=>name=>name,warmScreen:async()=>name=>name}))
 const get=id=>document.getElementById(id)
 const html=readFileSync('index.html','utf8').split('<body>')[1].split('</body>')[0]
 const ctx={
@@ -120,6 +120,7 @@ test('the globe swaps data and draw uniforms, then coasts after dragging', async
 test('without WebGL, rotating and switching the chart still works',async()=>{
   HTMLCanvasElement.prototype.getContext.mockReturnValue(null)
   const frame=createAtlas(get('atlas'),{reduced:true})
+  await frame.warm()
   frame(80,.016,1)
   const el=get('orbit').querySelector('.orb-alt')
   expect(el.hidden).toBe(false)
@@ -154,6 +155,19 @@ test('six entries have original text and the reader wraps both directions',async
   book.refresh()
   book.frame(200,true)
   expect(state.menu).toBe(false)
+})
+test('the loader warms the orbit once, without animating it off screen or recompiling on entry',async()=>{
+  const feature=expedition({menu:false,reduced:false},vi.fn(),{end:1600,stop:vi.fn()},()=>0)
+  for(const id of ['receiver','notes','atlas'])get(id).getBoundingClientRect=()=>({top:1100,bottom:2000})
+  await feature.warm()
+  expect(gl.drawArrays).toHaveBeenCalledOnce()
+  feature.frame(500,.016)
+  expect(gl.drawArrays).toHaveBeenCalledOnce()
+  get('atlas').getBoundingClientRect=()=>({top:300,bottom:1100})
+  feature.refresh()
+  feature.frame(530,.016)
+  expect(gl.drawArrays).toHaveBeenCalledTimes(2)
+  expect(gl.texImage2D).toHaveBeenCalledOnce()
 })
 test('section clock only paints instruments when visible',()=>{
   const state={menu:false,reduced:true}

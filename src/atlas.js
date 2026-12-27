@@ -1,5 +1,5 @@
 import fragment from './orbits.frag?raw'
-import { fullScreen } from './render.js'
+import { fullScreen,warmScreen } from './render.js'
 import { fit } from './instruments.js'
 import { clamp,follow } from './motion.js'
 import { systems } from './archive.js'
@@ -19,10 +19,7 @@ export function volume() {
   return buf
 }
 
-function globe(canvas) {
-  const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false})
-  if(!gl) return null
-  const loc=fullScreen(gl,fragment)
+function globe(canvas,gl,loc) {
   const [size,time,spin,tilt,body,zoom]=['uSize','uTime','uSpin','uTilt','uBody','uZoom'].map(loc)
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
@@ -61,11 +58,29 @@ export function createAtlas(section,state) {
   const record=find('#record')
   let clock=0, spin=0, tilt=0, index=0, velocity=0, pointer, render
   let dirty=true, last=-100, zoom=1, target=1, switching=false
-  function restore(){
-    try { render=globe(canvas) } catch { render=null }
+  const context=()=>canvas.getContext('webgl',{alpha:false,antialias:false,depth:false})
+  function install(renderer){
+    render=renderer
     canvas.hidden=!render
     fallback.hidden=!!render
     dirty=true
+  }
+  function restore(){
+    try {
+      const gl=context()
+      install(gl && globe(canvas,gl,fullScreen(gl,fragment)))
+    } catch { install(null) }
+  }
+  async function warm(){
+    try {
+      const gl=context()
+      if(!gl) return install(null)
+      const locate=await warmScreen(gl,fragment)
+      install(globe(canvas,gl,locate))
+      // Some drivers defer optimization until the first actual draw.
+      // Pay it under the loader, then sleep until the atlas is in view.
+      draw(1)
+    } catch { install(null) }
   }
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault()
@@ -152,7 +167,7 @@ export function createAtlas(section,state) {
   }
   label(0)
   new ResizeObserver(()=>{dirty=true}).observe(orbit)
-  return (now,dt,reveal)=>{
+  function frame(now,dt,reveal){
     if (!pointer && !state.reduced) {
       clock+=dt
       spin+=velocity*dt
@@ -165,4 +180,6 @@ export function createAtlas(section,state) {
       dirty=false
     }
   }
+  frame.warm=warm
+  return frame
 }

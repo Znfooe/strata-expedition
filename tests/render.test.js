@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { createView } from '../src/render.js'
+import { createView, warmScreen } from '../src/render.js'
 import { Motion } from '../src/motion.js'
 
 function fixture() {
@@ -22,6 +22,21 @@ function fixture() {
   canvas.getContext = () => gl
   return {canvas,plates,gl}
 }
+
+test('parallel compilation yields without a blocking status read; slow or absent extensions can fall back', async()=>{
+  const {gl}=fixture()
+  gl.getExtension=vi.fn(()=>({COMPLETION_STATUS_KHR:42}))
+  gl.getProgramParameter.mockReturnValueOnce(false)
+  gl.isContextLost=()=>false
+  const ready=warmScreen(gl,'fragment')
+  expect(gl.linkProgram).toHaveBeenCalledOnce()
+  expect(gl.getShaderParameter).not.toHaveBeenCalled()
+  expect(typeof await ready).toBe('function')
+  expect(gl.useProgram).toHaveBeenCalledOnce()
+  gl.getExtension.mockReturnValue(null)
+  expect(typeof await warmScreen(gl,'fragment')).toBe('function')
+  expect(gl.useProgram).toHaveBeenCalledTimes(2)
+})
 
 test('binds three plates once, sends the camera state and limits resolution', () => {
   const {canvas,plates,gl} = fixture()
