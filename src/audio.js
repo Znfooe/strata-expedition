@@ -32,11 +32,18 @@ export function createAir() {
     main.gain.setTargetAtTime(on ? .48 : 0, context.currentTime,.065)
   }
 
-  function update(position,time,speed) {
+  function update(position,time,speed,radio=null) {
     const coast = 1 - Math.abs(1-position)
     const swell = .65+.32*Math.sin(time*1.04)+.16*Math.cos(time*2.3)
-    wind.setTargetAtTime(.6+swell*.26+speed*.6,context.currentTime,.14)
-    surf.setTargetAtTime(.034+.015*speed+swell*(.10+.24*coast-.043*position),context.currentTime,.16)
+    if (radio) {
+      const {strength,frequency}=radio
+      const pulse=Math.pow(Math.max(0,Math.cos(time*frequency*.11)),4)
+      wind.setTargetAtTime(.2+strength*pulse,context.currentTime,.035)
+      surf.setTargetAtTime(.03+.22*(1-strength),context.currentTime,.04)
+    } else {
+      wind.setTargetAtTime(.6+swell*.26+speed*.6,context.currentTime,.14)
+      surf.setTargetAtTime(.034+.015*speed+swell*(.10+.24*coast-.043*position),context.currentTime,.16)
+    }
   }
   return {enable,update}
 }

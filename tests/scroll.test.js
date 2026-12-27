@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({
 vi.mock('gsap',()=>({gsap:{ registerPlugin:vi.fn(),to:api.to }}))
 vi.mock('gsap/ScrollTrigger',()=>({ScrollTrigger:api}))
 
-test('scroll adapter pins, scrubs and snaps with cancelable navigation', () => {
+test('scroll adapter keeps fractional stops and only animates requested navigation', () => {
   vi.useFakeTimers()
   const state = {position:0,target:0}
   const scrollTo = vi.spyOn(window,'scrollTo').mockImplementation(()=>{})
@@ -19,7 +19,10 @@ test('scroll adapter pins, scrubs and snaps with cancelable navigation', () => {
   expect(end()).toMatch(/^\+=\d+$/)
   onUpdate({progress:.1,direction:1})
   expect(state.target).toBe(.2)
-  vi.advanceTimersByTime(245)
+  vi.advanceTimersByTime(2000)
+  expect(api.to).not.toHaveBeenCalled()
+  expect(state.target).toBe(.2)
+  scroll.go(1)
   const [proxy, tween] = api.to.mock.calls[0]
   expect(tween.value).toBe(1)
   proxy.value = .75
@@ -27,8 +30,15 @@ test('scroll adapter pins, scrubs and snaps with cancelable navigation', () => {
   expect(scrollTo).toHaveBeenCalledWith(0,600)
   tween.onComplete()
   scroll.go(2)
-  window.dispatchEvent(new WheelEvent('wheel'))
+  Object.defineProperty(document.documentElement,'scrollHeight',{value:4000})
+  window.dispatchEvent(new WheelEvent('wheel',{deltaY:1600,cancelable:true}))
   expect(api.kill).toHaveBeenCalledOnce()
+  scroll.drive(.18)
+  expect(scrollTo.mock.lastCall[1]).toBeLessThan(27)
+  window.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,cancelable:true}))
+  for(let n=0;n<90;n++)scroll.drive(.016)
+  expect(scrollTo.mock.lastCall[1]).toBe(0)
+  expect(scroll.end).toBe(1600)
   state.reduced = true
   scroll.go(2,true)
   expect(state.position).toBe(2)

@@ -1,5 +1,10 @@
 # 本地流程
 
+## 第二版
+再次清点本地技能，沿用下表与开发侧 7 项调用；新增 redesign-existing-projects（任务 40 / IO 29 / 流程 29，98），仅扩展原技术栈。开发角色的 GLSL 专项协作者单独交付 orbits.frag，采用 algorithmic-art（76，噪声与程序化绘制）和 playwright（71，着色器静帧单独自测）。未赋予集成与审核权。测试 B 和审核 C 独立复核，保留 5aeff4b 版本包。沿用本地字体、JS 和既有依赖。仅接收机和手记三种图谱使用 2D Canvas，星球使用独立的 WebGL 着色器。
+
+交互参考：阅读 Awwwards 的 [PortalGL](https://www.awwwards.com/sites/portalgl) 与 [Shopify Live Globe](https://www.awwwards.com/sites/shopify-live-globe-2026) 作品介绍，关注 DOM 与三维场景同步、可操控空间中的数据展示。未复制网站源码、商标或作品素材，也不依赖这两个项目。为适配连续滚动需求，取消旧版固定延时后的强制翻页。
+
 自检先读用户级 .workbuddy/skills 的 97 个目录和宿主列表，项目没有 .workbuddy/skills。评分依据为任务匹配 40、输入输出 30、工作流耦合 30，详见 [评估表](skills.csv)。开发 A 采用以下技能：
 
 - frontend-design：让视觉主体承担叙事，控制屏幕层级。

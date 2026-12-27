@@ -6,7 +6,7 @@ const mocks = vi.hoisted(()=>({
 }))
 vi.mock('../src/scroll.js',()=>({
   createScroll:(_,state)=>({
-    stop:mocks.stop, go:i=>{ state.target = state.position = i }, set:n=>{state.target = n}
+    end:1600, drive:vi.fn(),stop:mocks.stop, go:i=>{ state.target = state.position = i }, set:n=>{state.target = n}
   })
 }))
 vi.mock('../src/audio.js',()=>({createAir:()=>mocks}))
@@ -20,6 +20,9 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   const html = readFileSync('index.html','utf8')
   document.body.innerHTML = html.split('<body>')[1].split('</body>')[0]
   const get = id=>document.getElementById(id)
+  for (const id of ['atlas','notes','receiver']) {
+    get(id).getBoundingClientRect=()=>({top:3000,bottom:4000})
+  }
   const frames = []
   const media = {matches:true,addEventListener:vi.fn()}
   vi.stubGlobal('matchMedia',()=>media)
@@ -59,8 +62,8 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   await get('next').onclick()
   await frame(2000)
   expect(get('number').textContent).toBe('03')
-  expect(get('explore').textContent).toContain('Back to start')
-  await get('explore').onclick()
+  expect(get('explore').textContent).toContain('Explore the atlas')
+  await get('next').onclick()
   expect(get('number').textContent).toBe('01')
   await get('prev').onclick()
   expect(get('number').textContent).toBe('03')
@@ -72,8 +75,16 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   scrub.value='0.1'
   scrub.oninput()
   scrub.onchange()
-  await frame(4000)
+  for(let i=1;i<70;i++) await frame(3000+16*i)
   expect(get('number').textContent).toBe('01')
+  get('scan').onclick()
+  await frame(4180)
+  expect(get('stage').classList.contains('spectral')).toBe(true)
+  expect(get('scan').getAttribute('aria-pressed')).toBe('true')
+  await get('read').onclick()
+  expect(get('reader').open).toBe(true)
+  await get('return').onclick()
+  expect(get('reader').open).toBe(false)
   await get('sound').onclick()
   expect(get('sound').getAttribute('aria-pressed')).toBe('true')
   await frame(4400)

@@ -1,13 +1,14 @@
 import { chapters, preload } from './chapters.js'
 import { createAir } from './audio.js'
-import { compose, Motion, follow } from './motion.js'
+import { compose, Motion, follow, advance } from './motion.js'
+import { expedition } from './expedition.js'
 import { createView } from './render.js'
 import { createScroll } from './scroll.js'
 import { pointerInput } from './input.js'
 
 const get = id => document.getElementById(id)
 const media = matchMedia('(prefers-reduced-motion: reduce)')
-const state = { target:0, position:0, reduced:media.matches, menu:false, seeking:false }
+const state = { target:0, position:0, reduced:media.matches, menu:false, seeking:false, radio:null, below:false }
 const ease = 'cubic-bezier(.2,.8,.2,1)'
 const format = i => '0' + (i+1)
 const stage = get('stage')
@@ -29,7 +30,8 @@ const arrow = document.querySelector('#next svg')
 const sound = get('sound')
 const motion = new Motion()
 const air = createAir()
-let active = -1, busy = false, audible = false, scroll, view, updateCursor, opening
+let active = -1, busy = false, audible = false, scroll, view, updateCursor, opening, sections
+let spectral=false
 
 const entries = chapters.map(({ image, name },i) => {
   const entry = document.createElement('button')
@@ -51,8 +53,7 @@ function label(i) {
   world.setAttribute('aria-label',data.alt)
   entries.forEach((el,j) => el.toggleAttribute('aria-current',j===i))
   entries[i].setAttribute('aria-current','step')
-  get('explore').classList.toggle('restart', i===2)
-  get('explore').querySelector('span').textContent = i===2 ? 'Back to start' : 'Scroll to explore'
+  get('explore').querySelector('span').textContent = i===2 ? 'Explore the atlas' : 'Scroll to explore'
   scrub.setAttribute('aria-valuetext','Chapter '+(i+1)+': '+data.name)
 }
 
@@ -66,6 +67,8 @@ function paint(time) {
     chapter.style.opacity = String(visible)
     world.style.setProperty('--dusk',String(Math.max(0, position-1)))
     chapter.style.translate = reduced ? 'none' : '0 '+(-offset*13)+'vh'
+    chapter.style.setProperty('--reveal',String(visible))
+    get('read').inert=visible<.25
     needle.style.left = position*50+'%'
     if (!state.seeking) scrub.value = String(position)
     changed = false
@@ -77,17 +80,20 @@ let last = 0, lastDraw = -100
 function frame(now) {
   const dt = Math.min(.08,(now-last)/1000)
   last = now
-  const old = state.position
-  state.position = follow(old,state.target,state.reduced ? 28 : 12,dt)
-  changed ||= state.position !== old
+  if(!state.menu) scroll.drive(dt)
+  const inView=sections.frame(now,dt)
+  const old = state.position, oldScan=motion.spectrum
+  state.position = advance(old,state.target,dt)
+  motion.spectrum = follow(oldScan,Number(spectral),9,dt)
+  changed ||= state.position !== old || oldScan!==motion.spectrum
   motion.step(dt,state.reduced)
   updateCursor(dt)
   const moving = changed || motion.drag || motion.yaw || motion.dispersion || motion.x !== motion.px || motion.y !== motion.py
-  if (moving || (!state.menu && !state.reduced && now-lastDraw >= 40)) {
+  if (inView && (moving || (!state.menu && !state.reduced && now-lastDraw >= 40))) {
     paint(now/1000)
     lastDraw = now
   }
-  if (audible) air.update(state.position,now/1000,motion.dispersion)
+  if (audible) air.update(state.position,now/1000,motion.dispersion,state.radio)
   requestAnimationFrame(frame)
 }
 
@@ -105,14 +111,48 @@ function jump(index) {
   paint(performance.now()/1000)
 }
 
+function place(id) {
+  if(id==='stage') jump(0)
+  else {
+    get(id).scrollIntoView({behavior:'instant'})
+    state.target=state.position=2
+    changed=true
+  }
+  sections.refresh()
+}
+
+async function visit(id) {
+  if(busy) return
+  if(menu.open) return closeMenu(id)
+  if(state.menu) return
+  if(id==='stage' && !state.below) return navigate(0)
+  scroll.stop()
+  if(id==='atlas' && active===2 && !state.below && !state.reduced) {
+    get(id).scrollIntoView({behavior:'smooth'})
+    return
+  }
+  busy=true
+  const curtain=getCurtain()
+  await mask(curtain,true)
+  place(id)
+  await mask(curtain,false)
+  curtain.removeAttribute('style')
+  busy=false
+}
+
+function getCurtain(){
+  const curtain = document.querySelector('.curtain')
+  curtain.setAttribute('style','visibility:visible')
+  return curtain
+}
+
 async function navigate(index) {
   if (busy || state.menu) return
   if (index >= 0 && index <= 2 && Math.abs(index-state.position) < 1.8) {
     scroll.go(index)
   } else {
     busy = true
-    const curtain = document.querySelector('.curtain')
-    curtain.setAttribute('style','visibility:visible')
+    const curtain = getCurtain()
     await mask(curtain,true)
     jump((index+3)%3)
     await mask(curtain,false)
@@ -131,11 +171,12 @@ function openMenu() {
   return opening
 }
 
-async function closeMenu(index = active) {
+async function closeMenu(index = null) {
   if (busy || !state.menu) return
   busy = true
   await opening
-  jump(index)
+  if(typeof index==='string') place(index)
+  else if(index!==null) jump(index)
   await mask(menu,false)
   menu.close()
   document.body.append(cursor)
@@ -147,19 +188,30 @@ function bindNavigation() {
   get('open').onclick = openMenu
   get('close').onclick = () => closeMenu()
   menu.oncancel = e => { e.preventDefault(); closeMenu() }
-  document.querySelector('button.brand').addEventListener('click',() => navigate(0))
-  get('explore').onclick = get('next').onclick = () => navigate(active+1)
+  document.querySelector('button.brand').addEventListener('click',() => visit('stage'))
+  document.querySelectorAll('[data-to]').forEach(button=>{
+    button.addEventListener('click',()=>visit(button.getAttribute('data-to')))
+  })
+  get('explore').onclick = () => active===2?visit('atlas'):navigate(active+1)
+  get('next').onclick = () => navigate(active+1)
+  get('scan').onclick=()=>{
+    spectral=!spectral
+    stage.classList.toggle('spectral',spectral)
+    get('mast').classList.toggle('spectral',spectral)
+    get('scan').setAttribute('aria-pressed',String(spectral))
+  }
   get('prev').onclick = () => navigate(active-1)
   scrub.onpointerdown = () => { scroll.stop(); state.seeking = true }
   scrub.oninput = () => scroll.set(Number(scrub.value))
   const settle = () => {
     state.seeking = false
-    scroll.go(Math.round(Number(scrub.value)))
+    scroll.set(Number(scrub.value))
   }
   scrub.onchange = scrub.onpointercancel = settle
   scrub.onpointerup = settle
   window.addEventListener('keydown',e => {
-    if (state.menu || busy || e.metaKey || e.ctrlKey || e.altKey) return
+    if (state.menu || busy || state.below || e.target===get('tune') || e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.key==='ArrowDown' && active===2) return
     const destinations = {
       ArrowRight:active+1, ArrowLeft:active-1, Home:0, End:2,
       ArrowUp:Math.max(0,active-1), ArrowDown:Math.min(2,active+1)
@@ -205,8 +257,11 @@ async function start() {
   }
   updateCursor = pointerInput(world,cursor,motion,state)
   scroll = createScroll(stage,state)
+  sections = expedition(state,mask,scroll,()=>active)
   media.addEventListener('change', () => {
     state.reduced = media.matches
+    sections.refresh()
+    scroll.stop()
     document.documentElement.classList.remove('custom')
     changed = true
   })
@@ -218,6 +273,8 @@ async function start() {
     await new Promise(resolve => requestAnimationFrame(resolve))
   }
   stage.inert = false
+  get('mast').inert=false
+  get('expedition').inert=false
   await mask(loader,false)
   loader.remove()
 }

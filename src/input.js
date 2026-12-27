@@ -17,7 +17,7 @@ export function pointerInput(world, cursor, m, state) {
     tx = e.clientX
     ty = e.clientY
     const dragging = pointer === e.pointerId && m.drag !== null
-    if (!state.menu) {
+    if (!state.menu && !state.below) {
       if (dragging) m.pull(tx,e.timeStamp,w)
       if (!touch || dragging) m.point(tx/w*2-1,ty/h*2-1,e.timeStamp)
     }
@@ -25,7 +25,8 @@ export function pointerInput(world, cursor, m, state) {
     if (x === undefined) { x = tx; y = ty }
     root.classList.add('custom')
     const over = e.target.closest?.('button, input')
-    const inGlobe = !over && !state.menu && tx > .52*w && ty > h*.16 && ty < h*.65
+    const inGlobe = !over && !state.menu && (e.target.closest?.('#orbit') ||
+      (!state.below && tx > .52*w && ty > h*.16 && ty < h*.65))
     cursor.className = dragging ? 'down' : over ? 'over' : inGlobe ? 'grab' : ''
   }
   function up(e) {

@@ -30,6 +30,8 @@ test('audio remains lazy and the sea has more surf than the mountain', async () 
   air.update(1,2,.5)
   const [low,high] = params[2].setTargetAtTime.mock.calls
   expect(high[0]).toBeGreaterThan(low[0])
+  air.update(2,1,0,{strength:1,frequency:91.4})
+  expect(params[2].setTargetAtTime.mock.lastCall[0]).toBeCloseTo(.03)
   await air.enable(false)
   expect(params[0].setTargetAtTime.mock.lastCall[0]).toBe(0)
   await air.enable(true)

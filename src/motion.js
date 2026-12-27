@@ -4,10 +4,12 @@ export const follow = (current, target, speed, dt) => {
   return Math.abs(diff) < .0001 ? target : target + diff
 }
 
-export function land(position, direction) {
-  const nearest = Math.round(position)
-  if (Math.abs(position - nearest) < .085) return nearest
-  return direction > 0 ? Math.ceil(position) : Math.floor(position)
+// A delayed frame must not consume the rest of a transition. No queued
+// motion: the newest target always wins, even mid-flight on a direction flip.
+export function advance(current, target, dt) {
+  const limit = Math.min(.035,2.1*dt)
+  const desired = follow(current,target,15,dt)
+  return current+clamp(desired-current,-limit,limit)
 }
 
 export function compose(position) {
@@ -15,7 +17,7 @@ export function compose(position) {
   const t = position - first
   const index = Math.round(position)
   const offset = position - index
-  const alpha = clamp((.49 - Math.abs(offset)) / .29, 0, 1)
+  const alpha = clamp((.48 - Math.abs(offset)) / .25, 0, 1)
   return { first, t, index, offset, visible: alpha * alpha * (3 - 2 * alpha) }
 }
 
@@ -32,6 +34,7 @@ export function framing(aspect) {
 }
 
 export class Motion {
+  spectrum = 0
   x = 0
   y = 0
   px = 0

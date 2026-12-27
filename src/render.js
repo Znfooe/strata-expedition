@@ -9,7 +9,7 @@ const vertex = `
     gl_Position = vec4(position,0.,1.);
   }`
 
-function pipeline(gl, plates) {
+export function fullScreen(gl,fragment) {
   const program = gl.createProgram()
   for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
     const shader = gl.createShader(type)
@@ -28,7 +28,11 @@ function pipeline(gl, plates) {
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
   gl.enableVertexAttribArray(pos)
   gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
+  return loc
+}
 
+function pipeline(gl, plates) {
+  const loc = fullScreen(gl,fragment)
   const textures = plates.map(image => {
     const texture = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D,texture)
@@ -41,8 +45,8 @@ function pipeline(gl, plates) {
   })
   gl.uniform1i(loc('uA'),0)
   gl.uniform1i(loc('uB'),1)
-  const [frame,pointer,chapter,travel,yaw,clock,dispersion,motion] =
-    ['uFrame','uPointer','uChapter','uTravel','uYaw','uClock','uDispersion','uMotion'].map(loc)
+  const [frame,pointer,chapter,travel,yaw,clock,dispersion,motion,scan] =
+    ['uFrame','uPointer','uChapter','uTravel','uYaw','uClock','uDispersion','uMotion','uScan'].map(loc)
   return (rect, first, t, m, time, reduced) => {
     for (const unit of [0,1]) {
       gl.activeTexture(gl.TEXTURE0+unit)
@@ -56,6 +60,7 @@ function pipeline(gl, plates) {
     gl.uniform1f(clock,time)
     gl.uniform1f(dispersion,m.dispersion)
     gl.uniform1f(motion,reduced ? 0 : 1)
+    gl.uniform1f(scan,m.spectrum)
     gl.drawArrays(gl.TRIANGLES,0,3)
   }
 }
@@ -81,7 +86,7 @@ export function createView(canvas, plates) {
       Object.assign(img.style,{ left:x*100+'%',top:y*100+'%',width:width*100+'%',height:height*100+'%' })
     }
     if (!draw) return
-    const scale = Math.min(devicePixelRatio,2,Math.sqrt(2500000 / (w*h)))
+    const scale = Math.min(devicePixelRatio,2,Math.sqrt(2100000 / (w*h)))
     canvas.width = Math.round(w*scale)
     canvas.height = Math.round(h*scale)
     gl.viewport(0,0,canvas.width,canvas.height)

@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#dce1e7" />
-  <title>STRATA · A journey in three chapters</title>
+  <title>STRATA · Beyond the last ridge</title>
   <meta name="description" content="Follow a solitary traveler across a summit, an ice sea and the edge of a black hole. An interactive landscape in three chapters." />
   <meta property="og:title" content="STRATA · A journey in three chapters" />
   <meta property="og:image" content="/ascent.webp" />
   <link rel="icon" type="image/svg+xml" href="/mark.svg" />
   <link rel="preload" as="image" href="/ascent.webp" fetchpriority="high" />
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/expedition.css" />
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
@@ -26,15 +27,16 @@
     </symbol>
   </svg>
 
-  <main id="stage" aria-label="Strata, an interactive journey" inert>
-    <div class="world" role="img" id="world">
-      <div class="plates"></div>
-      <canvas aria-hidden="true"></canvas>
-    </div>
-    <header>
+    <header id="mast" inert>
       <button class="brand" aria-label="Strata, return to the beginning">
         <svg aria-hidden="true"><use href="#mark"/></svg>STRATA
       </button>
+      <div class="routes" aria-label="Expedition sections" role="navigation">
+        <button data-to="stage" aria-current="location">Journey</button>
+        <button data-to="atlas">Atlas</button>
+        <button data-to="notes">Field notes</button>
+        <button data-to="receiver">Receiver</button>
+      </div>
       <div class="actions">
         <button id="sound" aria-pressed="false">
           <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -45,10 +47,19 @@
         </button>
       </div>
     </header>
+  <main id="expedition" inert>
+  <section id="stage" aria-label="Strata, an interactive journey" inert>
+    <div class="world" role="img" id="world">
+      <div class="plates"></div>
+      <canvas aria-hidden="true"></canvas>
+    </div>
     <section class="chapter" aria-live="polite" aria-atomic="true">
       <div class="eyebrow">Chapter <span id="number">01</span></div>
       <h1>Ascent</h1>
       <p id="story"></p>
+      <button id="read" aria-haspopup="dialog">Read field note
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </button>
     </section>
     <nav aria-label="Chapter navigation">
       <button id="explore">
@@ -66,6 +77,12 @@
         <span aria-hidden="true">03</span>
       </div>
       <div class="arrows">
+        <button id="scan" aria-label="Spectral view" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M3 12h18"/>
+          </svg>
+          <span>Spectral view</span>
+        </button>
         <button class="round" id="prev" aria-label="Previous chapter">
           <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         </button>
@@ -74,7 +91,82 @@
         </button>
       </div>
     </nav>
+  </section>
+  <section id="atlas" aria-labelledby="atlas-title" tabindex="-1">
+    <div id="starfield" aria-hidden="true"></div>
+    <div class="atlas-text">
+      <h2 id="atlas-title" class="eyebrow">Orbital atlas</h2>
+      <div id="record" aria-live="polite" aria-atomic="true">
+        <h3></h3><p></p><dl></dl>
+      </div>
+    </div>
+    <div id="orbit" tabindex="0" role="group" aria-label="Rotate the celestial body by dragging or with the arrow keys. Press plus or minus to zoom.">
+      <canvas aria-hidden="true"></canvas>
+      <div class="orb-alt" hidden></div>
+    </div>
+    <div class="orbit-bar">
+      <div class="bodies" role="group" aria-label="Celestial bodies"></div>
+      <div class="lens">
+        <span class="hint">Drag to rotate</span>
+        <button id="out" class="round" aria-label="Zoom out">−</button>
+        <output id="zoom" aria-label="Magnification">1.0×</output>
+        <button id="in" class="round" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+  </section>
+  <section id="notes" tabindex="-1" aria-labelledby="notes-title">
+    <div class="notes-title">
+      <h2 id="notes-title">Field notes<sup>(06)</sup></h2>
+      <p>Three crossings. Six entries from the pack I carried back.</p>
+    </div>
+    <div id="journal"></div>
+  </section>
+  <section id="receiver" tabindex="-1" aria-labelledby="receiver-title">
+    <canvas id="terrain" aria-hidden="true"></canvas>
+    <div class="broadcast">
+      <div class="eyebrow">Long-range radio</div>
+      <h2 id="receiver-title">Receiver</h2>
+      <p id="transcript" aria-live="polite">Drag the dial to a peak to recover a transmission.</p>
+    </div>
+    <div class="radio">
+      <div class="readout">
+        <output id="mhz" for="tune"></output>
+        <button id="seek">Seek signal <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <div id="tuner">
+        <div class="scale" aria-hidden="true"></div>
+        <div class="pointer" aria-hidden="true"></div>
+        <input type="range" aria-label="Frequency in MHz" id="tune" min="88" max="108" value="89.2" step="0.1"/>
+      </div>
+      <div class="bands" aria-hidden="true"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+      <div class="locks"><span id="count">Recovered 0 / 3</span><div id="channels"></div></div>
+    </div>
+  </section>
+  <footer>
+    <div><p id="epilogue">Collect the three transmissions to read the final log.</p>
+      <button data-to="stage">Back to start <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <div class="signature" aria-label="Strata">STRATA<svg aria-hidden="true"><use href="#mark"/></svg></div>
+  </footer>
   </main>
+  <dialog id="reader" aria-labelledby="reading-title">
+    <article>
+      <div id="folio"></div>
+      <div class="reading">
+        <button id="return">Close <span class="menu-icon" aria-hidden="true"></span></button>
+        <div id="leaf" aria-live="polite">
+          <div class="eyebrow"></div>
+          <h2 id="reading-title"></h2>
+          <div id="prose"></div>
+        </div>
+        <div class="paging">
+          <button class="round" id="earlier" aria-label="Previous note"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <span></span>
+          <button class="round" id="later" aria-label="Next note"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </article>
+  </dialog>
 
   <dialog id="index" aria-labelledby="index-title">
     <div class="index-head">
@@ -82,6 +174,11 @@
       <button id="close" autofocus>Close <span class="menu-icon" aria-hidden="true"></span></button>
     </div>
     <div class="entries"></div>
+    <div class="destinations">
+      <button data-to="atlas">Orbital atlas</button>
+      <button data-to="notes">Field notes</button>
+      <button data-to="receiver">Receiver</button>
+    </div>
     <p class="index-help">Drag the landscape to shift your view. Use the arrow keys to change chapters.</p>
     <div id="menu-cursor"></div>
   </dialog>

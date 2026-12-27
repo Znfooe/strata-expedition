@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { Motion, compose, framing, land } from '../src/motion.js'
+import { Motion, compose, framing, advance } from '../src/motion.js'
 
 test('optical response scales with actual speed and comes to rest', () => {
   const m = new Motion()
@@ -52,11 +52,19 @@ test('frame is continuous and pins the focus of each composition inside the view
   expect(compose(2).index).toBe(2)
   expect(compose(2).t).toBe(1)
 })
-test('snap settles near stops and follows the gesture elsewhere', () => {
-  expect(land(0.05,1)).toBe(0)
-  expect(land(.14,1)).toBe(1)
-  expect(land(1.75,-1)).toBe(1)
-  expect(land(1.95,-1)).toBe(2)
+test('frames stay continuous through spikes, stop without snapping and reverse immediately', () => {
+  let p=0
+  for (const destination of [2,.28,1.6,0]) {
+    for (let i=0;i<150;i++) {
+      const next=advance(p,destination,i%2 ? .016 : .18)
+      expect(Math.abs(next-p)).toBeLessThan(.036)
+      expect(Math.abs(next-destination)).toBeLessThanOrEqual(Math.abs(p-destination))
+      p=next
+    }
+    expect(p).toBe(destination)
+  }
+  const a=advance(.78,1.9,.016)
+  expect(advance(a,.1,.016)).toBeLessThan(a)
 })
 test('enabling reduced motion while dragging clears pending input and inertia', () => {
   const m = new Motion()

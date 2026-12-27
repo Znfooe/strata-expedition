@@ -1,6 +1,6 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { land, clamp } from './motion.js'
+import { clamp, follow } from './motion.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -8,31 +8,26 @@ gsap.registerPlugin(ScrollTrigger)
 // keys, the scrubber, and the chapter index. Only the visual playhead lags.
 export function createScroll(stage, state) {
   ScrollTrigger.config({ignoreMobileResize:false})
-  let tween, timer, lock = false
+  let tween, goal = null, y = 0
   const trigger = ScrollTrigger.create({
     trigger: stage, start:'top top', end: () => '+=' + clamp(innerHeight,520,1050)*2, pin:true,
     onUpdate(self) {
       state.target = self.progress*2
-      clearTimeout(timer)
-      if (lock || tween || state.seeking || state.menu || self.progress === 1 || !self.progress) return
-      timer = setTimeout(() => go(land(state.target,self.direction)),235)
     }
   })
 
   function stop() {
-    clearTimeout(timer)
+    goal = null
     tween?.kill()
     tween = null
   }
 
   function set(position, instant = false) {
-    lock = true
     const y = trigger.start + (trigger.end-trigger.start) * position / 2
     window.scrollTo(0, y)
     ScrollTrigger.update()
     state.target = position
     if (instant) state.position = position
-    lock = false
   }
 
   function go(index, instant = false) {
@@ -50,7 +45,30 @@ export function createScroll(stage, state) {
     })
   }
 
-  window.addEventListener('wheel',stop,{passive:true})
+  // Filter large wheel deltas before the pin can release. Let the browser
+  // own touch momentum, zoom, dialogs and the long-form document below.
+  function wheel(e) {
+    if (state.menu || state.reduced || e.ctrlKey || !e.deltaY || !e.cancelable) return
+    const delta = e.deltaY * (e.deltaMode===1 ? 16 : e.deltaMode===2 ? innerHeight : 1)
+    if (scrollY >= trigger.end + innerHeight && scrollY+delta >= trigger.end + innerHeight) return
+    e.preventDefault()
+    const previous = goal
+    stop()
+    if (previous === null) y = scrollY
+    const origin = previous !== null && (previous-y)*delta>0 ? previous : y
+    goal = clamp(origin+delta,0,document.documentElement.scrollHeight-innerHeight)
+  }
+  function drive(dt) {
+    if (goal === null) return
+    const stride = (trigger.end-trigger.start) * Math.min(.016,dt)
+    y += clamp(follow(y,goal,14,dt)-y,-stride,stride)
+    if (Math.abs(y-goal)<.5) { y=goal; goal=null }
+    window.scrollTo(0,y)
+    ScrollTrigger.update()
+  }
+  window.addEventListener('wheel',wheel,{passive:false})
+  window.addEventListener('pointerdown',stop,{passive:true})
   window.addEventListener('touchstart',stop,{passive:true})
-  return { go, stop, set }
+  window.addEventListener('resize',stop)
+  return { go, stop, set, drive, get end() { return trigger.end } }
 }
