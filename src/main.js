@@ -6,10 +6,12 @@ import { createView } from './render.js'
 import { createScroll } from './scroll.js'
 import { pointerInput } from './input.js'
 import { flight } from './flight.js'
+import { routeDeck } from './routes.js'
 
 const get = id => document.getElementById(id)
 const media = matchMedia('(prefers-reduced-motion: reduce)')
-const state = { target:0, position:0, exit:0, reduced:media.matches, menu:false, seeking:false, radio:null, below:false }
+const state = { target:0, position:0, exit:0, reduced:media.matches, menu:false, seeking:false, radio:null, below:false, route:'stage' }
+history.scrollRestoration='manual'
 const ease = 'cubic-bezier(.2,.8,.2,1)'
 const format = i => '0' + (i+1)
 const stage = get('stage')
@@ -32,7 +34,7 @@ const sound = get('sound')
 const motion = new Motion()
 const air = createAir()
 let active = -1, busy = false, audible = false, scroll, view, updateCursor, opening, sections
-let spectral=false, camera
+let spectral=false, camera, deck
 
 const entries = chapters.map(({ image, name },i) => {
   const entry = document.createElement('button')
@@ -119,42 +121,49 @@ function jump(index) {
   paint(performance.now()/1000)
 }
 
-function place(id) {
-  if(id==='stage') jump(0)
-  else {
-    get(id).scrollIntoView({behavior:'instant'})
-    state.target=state.position=2
-    changed=true
+function place(id,push=true,index=0) {
+  deck.show(id,push)
+  if(id==='stage') {
+    view.resize()
+    jump(index)
   }
   sections.prepare()
 }
 
-async function visit(id) {
+async function visit(id,push=true) {
   if(busy) return
-  if(menu.open) return closeMenu(id)
+  if(menu.open) return closeMenu(id,push)
   if(state.menu) return
-  if(id==='stage' && !state.below) {
-    stage.focus({preventScroll:true})
-    return navigate(0)
-  }
-  scroll.stop()
-  if(id==='atlas' && active===2 && !state.below && !state.reduced) {
-    scroll.approachAtlas()
+  if(id===state.route) {
     get(id).focus({preventScroll:true})
+    if(id==='stage')return navigate(0)
     return
   }
+  scroll.stop()
+  camera.stop()
   busy=true
+  if(deck.isRoom(state.route)&&deck.isRoom(id)){
+    try { await deck.reveal(id,push) }
+    finally { busy=false }
+    return
+  }
   const curtain=getCurtain()
-  await mask(curtain,true)
-  place(id)
-  get(id).focus({preventScroll:true})
-  await mask(curtain,false)
-  curtain.removeAttribute('style')
-  busy=false
+  const target=get(id).querySelector('h2')
+  curtain.querySelector('span').textContent=id==='stage'?'Journey':id==='notes'?'Field notes':target.textContent
+  try {
+    await mask(curtain,true)
+    place(id,push)
+    get(id).focus({preventScroll:true})
+    await mask(curtain,false)
+  } finally {
+    curtain.removeAttribute('style')
+    busy=false
+  }
 }
 
 function getCurtain(){
   const curtain = document.querySelector('.curtain')
+  curtain.querySelector('span').textContent=''
   curtain.setAttribute('style','visibility:visible')
   return curtain
 }
@@ -184,12 +193,12 @@ function openMenu() {
   return opening
 }
 
-async function closeMenu(index = null) {
+async function closeMenu(index = null,push=true) {
   if (busy || !state.menu) return
   busy = true
   await opening
-  if(typeof index==='string') place(index)
-  else if(index!==null) jump(index)
+  if(typeof index==='string') place(index,push)
+  else if(index!==null) place('stage',push,index)
   await mask(menu,false)
   menu.close()
   document.body.append(cursor)
@@ -198,12 +207,24 @@ async function closeMenu(index = null) {
 }
 
 function bindNavigation() {
+  let pending
+  async function historyChange(){
+    cancelAnimationFrame(pending)
+    if(busy) { pending=requestAnimationFrame(historyChange);return }
+    const id=deck.parse(location.hash)
+    if(deck.url(id)!==location.hash)history.replaceState(null,'',deck.url(id))
+    if(id===state.route)return
+    if(state.menu&&!menu.open)await sections.closeReader()
+    await visit(id,false)
+  }
+  window.addEventListener('popstate',historyChange)
+  window.addEventListener('hashchange',historyChange)
   get('open').onclick = openMenu
   get('close').onclick = () => closeMenu()
   menu.oncancel = e => { e.preventDefault(); closeMenu() }
   document.querySelector('button.brand').addEventListener('click',() => visit('stage'))
   document.querySelectorAll('[data-to]').forEach(button=>{
-    button.addEventListener('click',()=>visit(button.getAttribute('data-to')))
+    button.addEventListener('click',()=>visit(button.matches('.routes [data-to=signals]')?deck.current:button.getAttribute('data-to')))
   })
   get('explore').onclick = () => active===2?visit('atlas'):navigate(active+1)
   get('next').onclick = () => navigate(active+1)
@@ -274,6 +295,10 @@ async function start() {
   sections = expedition(state,mask,scroll,()=>active)
   await sections.warm()
   sections.prime()
+  deck=routeDeck(sections.rooms,state,scroll,visit,sections.prepare,()=>busy)
+  const initial=deck.parse(location.hash)
+  deck.show(initial,false)
+  sections.prepare()
   media.addEventListener('change', () => {
     state.reduced = media.matches
     sections.refresh()

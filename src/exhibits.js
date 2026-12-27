@@ -3,6 +3,7 @@ import {print} from './prints.js'
 import {exhibits,finale} from './catalog.js'
 import {phenomena,mountPhenomena} from './phenomena.js'
 import {createSculpture} from './sculpture.js'
+import {selection} from './selection.js'
 import './exhibits.css'
 
 const two=n=>String(n).padStart(2,'0')
@@ -129,6 +130,7 @@ function sculpture(root,canvas,state){
       resize.observe(canvas)
       held=false
     })
+    if(update)renderer?.resize()
     if(state.reduced&&!dirty&&!update)return
     if(!held&&!state.reduced){
       spin+=speed*dt
@@ -160,7 +162,8 @@ function instrument(section,info,state){
     detail.textContent=items[n][1]
     layout?.(n,state.reduced)
   }
-  buttons.forEach((b,i)=>{b.onclick=()=>choose(i)})
+  const select=selection(section,state,choose)
+  buttons.forEach((b,i)=>{b.onclick=()=>select(i)})
   choose(0)
   section.onpointermove=e=>{
     if(state.reduced)return
@@ -217,7 +220,7 @@ export function gallery(state){
   })
   roster.push(finale)
   for(const [i,info] of roster.entries()){
-    const n=i+5
+    const n=i+1
     const {id,name,tone}=info
     let root=document.getElementById(id)
     if(!root) {

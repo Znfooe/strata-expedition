@@ -1,4 +1,5 @@
 import './phenomena.css'
+import {selection} from './selection.js'
 
 // Each instrument has its own coordinate system. Only the two probe axes,
 // the shelf of four readings and the exhibition clock are shared.
@@ -436,7 +437,8 @@ function instrument(parent,plate,state) {
     section.querySelector('p').textContent=records[i][2]
   }
   choose(0)
-  buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)))
+  const select=selection(section,state,choose)
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)))
   function point(x,y) {
     tx=clamp(x)
     ty=clamp(y)

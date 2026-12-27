@@ -118,5 +118,5 @@ export function logbook(state,mask) {
     dirty=false
     last=time
   }
-  return {open,frame,refresh:()=>{dirty=true}}
+  return {open,close,frame,refresh:()=>{dirty=true}}
 }

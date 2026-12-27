@@ -1,5 +1,12 @@
 # 本地流程
 
+## 第四版
+用户指定五个入口改为按点击切换，取代原有整站连续滚动。三幕相机只在 Journey 内滚动；展厅按单件路由进入。各独立模块不再拼接成单页。标签为 Editorial / Asymmetric、Mask / Clip Transition、Easing / Spring、Immersive / Art-directed。不添加图像资产。跨作品裁切用 520ms，使画面、方向性标题及序号完成一次空间交接；展品内的选择反馈控制在 150–400ms，减少动效改用淡变。
+
+开发前重新清点本地和项目级 Skills，候选按 [评估表](skills.csv) 的任务、输入输出及工作流维度复核，沿用第三版评分（imagegen 0）。调用 frontend-design 97、redesign-existing-projects 98 和 design-taste-frontend 88 保留原视觉并重整层级，motion-web 100 处理跨页与作品交接，ui-ux-pro-max 86 检查窄屏，playwright 76 查看开发静帧，tdd 67 因可先固化路由、手势和异常边界而采用。作品内部选择动效的开发协作者调用 motion-web 93 设计遮罩、microinteractions-motion 80 处理连击时序、playwright 73 独立验证遮罩样例；未执行站点集成测试。
+
+旧构建 33b4727 未合并，独立测试原始记录在 E:/Vibe/strata-b-qa/v3/report-33b4727.md，其中 T59 针对跨整站长页的长帧，旧结论不作豁免或继承。B 在 E:/Vibe/strata-b-qa/v4/plan-v4.md 单独登记 S01–S60，针对路由、单件进出及回退重新测试，C 独立审核。开发 CI 证据按实际提交号写入 reports/。无新增依赖、推送或上线操作。
+
 ## 第三版
 在新增需求前重新清点用户与项目 Skills，按 skills.csv 中的三维评分复用候选，未变的评分沿用。与前版差异：不使用 imagegen（仅程序化绘制，改评 0 分）。采用 frontend-design 97、taste-skill 88、redesign-existing-projects 98 设计差异化展览，motion-web 100 处理连续可中断飞行，ui-ux-pro-max 86 检查布局，playwright 76 开发静帧，tdd 67 用于先写飞行控制测例。独立渲染模块开发还采用 algorithmic-art（32/24/26=82，纤维拓扑与确定性几何）。标签：Experimental / Asymmetric，Easing / Spring、Liquid、RGB Split，Immersive / Art-directed。自动飞行与点云形变时长由可读性和连续穿越距离决定，可手动接管，并尊重减少动效。
 

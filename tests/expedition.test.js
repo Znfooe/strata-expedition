@@ -149,6 +149,12 @@ test('six entries have original text and the reader wraps both directions',async
     expect(get('prose').textContent).toContain(note.paragraphs[1])
   }
   expect(titles.size).toBe(6)
+  const advance=new KeyboardEvent('keydown',{key:'ArrowRight',cancelable:true})
+  get('reader').dispatchEvent(advance)
+  await Promise.resolve()
+  await Promise.resolve()
+  expect(advance.defaultPrevented).toBe(true)
+  expect(get('reading-title').textContent).toBe(notes[0].title)
   await get('return').onclick()
   expect(document.activeElement).toBe(buttons[0])
   state.reduced=true

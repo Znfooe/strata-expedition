@@ -9,7 +9,7 @@ export default defineConfig({
       reportsDirectory: './reports/coverage',
       thresholds: {
         lines: 80, statements: 80,
-        'src/{motion,render,scroll,atlas,instruments,expedition,flight,exhibits,phenomena,prints,sculpture}.js': {lines: 90, statements: 90}
+        'src/{main,motion,render,scroll,atlas,instruments,expedition,flight,exhibits,phenomena,prints,sculpture,routes,selection,logbook}.js': {lines: 90, statements: 90}
       }
     }
   }

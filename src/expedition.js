@@ -6,15 +6,14 @@ import { gallery } from './exhibits.js'
 
 export function expedition(state,mask,scroll,active) {
   const get=id=>document.getElementById(id)
-  const header=get('mast'), stage=get('stage')
+  const stage=get('stage')
   const atlas=get('atlas'), receiver=get('receiver'), notes=get('notes')
-  const topButtons=[...document.querySelectorAll('.routes button')]
   const book=logbook(state,mask)
   const orbit=createAtlas(atlas,state)
   const radio=createReceiver(receiver)
   const mesh=get('terrain')
   const read=get('read')
-  let lastDraw=-100, prevFreq, prevRegion, prevY, regions, update=true
+  let lastDraw=-100, prevFreq, prevY, regions, update=true
   read.onclick=()=>{
     scroll.stop()
     book.open(active()*2,read)
@@ -29,25 +28,8 @@ export function expedition(state,mask,scroll,active) {
       const r=el.getBoundingClientRect()
       return {visible:r.top<h && r.bottom>0,top:r.bottom>r.top?r.top:Infinity,progress:clamp((h-r.top)/(h+r.height),0,1)}
     }
-    const exit=clamp((pos-scroll.end)/h,0,1)
-    state.exit=exit
     const areas=routes.map(measure)
-    const region=areas.reduce((acc,v,i)=>v.top<h*.23?i:acc,0)
-    state.below=region>0
-    if(prevRegion!==region) {
-      header.dataset.region=routes[region].id
-      header.dataset.tone=routes[region].dataset.tone||''
-      topButtons.forEach((b,i)=>{
-        if(i===Math.min(4,region)) b.setAttribute('aria-current','location')
-        else b.removeAttribute('aria-current')
-      })
-      prevRegion=region
-    }
-    header.classList.toggle('scrolled',exit>.08)
-    stage.style.setProperty('--exit',String(exit))
-    const scrollReveal=clamp(1-areas[1].top/h,0,1)
-    atlas.style.setProperty('--arrival',String(state.reduced?1:scrollReveal))
-    regions={areas,scrollReveal}
+    regions={areas}
     prevY=pos
     update=false
   }
@@ -60,8 +42,8 @@ export function expedition(state,mask,scroll,active) {
   function frame(now,dt,preparing=false) {
     const refreshAll=update || preparing
     if (update || prevY!==scrollY) layout()
-    const {areas,scrollReveal}=regions
-    if (areas[1].visible && (!state.menu || preparing)) orbit(now,dt,scrollReveal)
+    const {areas}=regions
+    if (areas[1].visible && (!state.menu || preparing)) orbit(now,dt,1)
     book.frame(now,areas[2].visible)
     if(!state.menu||preparing) {
       for(let i=4;i<areas.length;i++){
@@ -80,13 +62,12 @@ export function expedition(state,mask,scroll,active) {
         prevFreq=f
       }
     }
-    return areas[0].visible || scrollY<=scroll.end
+    return !state.below
   }
   function prepare() {
-    // scrollIntoView moves the DOM synchronously. Draw the new destination
-    // behind the fully closed shutter before the compositor can uncover it.
+    // Paint the newly laid out page before the compositor uncovers it.
     refresh()
     frame(performance.now(),0,true)
   }
-  return {frame,refresh,prepare,warm:orbit.warm,prime:works.prime}
+  return {frame,refresh,prepare,warm:orbit.warm,prime:works.prime,rooms:works.rooms,closeReader:book.close}
 }

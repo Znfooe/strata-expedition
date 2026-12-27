@@ -1,8 +1,10 @@
 # STRATA
 
-STRATA 3 是一个 20 幕的交互远征站。前四区共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），新增 16 个展区共 63 项（15 × 4 个观测条目、3 种点云形态），合计 78 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
+STRATA 4 是一个分为五个独立视图的交互远征站。前四区共 15 项（3 个景观、3 个天体、6 篇手记、3 段传输），展厅 16 件作品共 63 项（15 × 4 个观测条目、3 种点云形态），合计 78 项。按可选择的内容计，不把过场、动效层、缩放档位或按钮计作内容。未新增静态画作或外部运行时服务。
 
 ## 玩法
+
+顶部导航或 Index 进入对应模块，不再通过纵向滚动穿越不同模块。地址依次为 `#/journey`、`#/atlas`、`#/field-notes`、`#/receiver`、`#/exhibits/signals`，刷新或前进、后退可定位到模块或单件展品。首次打开 `#/exhibits` 进入第一件；离开展厅再点击顶部 Exhibits 则回到刚才那一件。手机窄屏使用 Index。
 
 1. Journey：Play flight 沿原滚动路径自动穿过 Whiteout 冰晶隧道与 Freefall 引力涡旋，Pause / Resume 暂停或继续，手动滚动接管。可水平拖拽，或沿底部时间尺来回寻帧，不自动吸附。Spectral view 切换光谱，Read field note 阅读手记。减少动效时关闭自动飞行，渐变换幕。
 2. Atlas：切换 Aurelia、Nivalis、Umbra，看由程序实时着色的风暴、冰裂纹与吸积盘。拖动旋转，± 调整 0.6 至 1.4 倍；聚焦星球后也可以用方向键。无 WebGL 时回退风景局部示意。
@@ -20,7 +22,9 @@ npm ci
 npm run dev
 ```
 
-首次预载会等待图像解码、字体和首帧，慢资源 9 秒后放行。滚轮、竖向滑动、方向键、底部刻度尺或箭头均可换幕。按住画面横拖，松手后有惯性与回弹。在 Index 选择章节，Esc 关闭。Sound 默认为关，开启后用 Web Audio 实时模拟风与海浪，不依赖音乐或外部服务。
+首次预载会等待图像解码、字体和首帧，慢资源 9 秒后放行。Journey 内用滚轮、竖向滑动、方向键、底部刻度尺或箭头换幕；按住画面横拖，松手后有惯性与回弹。在 Index 选择章节，Esc 关闭。Sound 默认为关，开启后用 Web Audio 实时模拟风与海浪，不依赖音乐或外部服务。
+
+展厅一次显示一件作品。底部箭头循环前后换件，16 段进度尺可直接定位；方向键、Home / End、Page Up / Page Down、空白区横滑也可浏览。纵向先阅读本件内容，在边缘再次滑动或滚轮累计 44px 才换件，首尾不自动跳转。交互画布优先处理自己的方向键。点作品内部选项可切换观测内容。
 
 ## 构建、验证、部署
 
@@ -34,7 +38,8 @@ npm run dev
 - 视觉基调：Asymmetric / Editorial，Immersive / Art-directed。纸灰 #dce1e7、岩黑 #101318、信号橙 #ff6419、白 #fff；Geist 可变字体与 IBM Plex Mono 本地提供。图形标志为定制山脊。箭头和鼠标采用 Tabler Outline 路径，许可证随包；菜单线与反馈用 CSS。避免引入外部图标服务。
 - src/motion.js：角速度、阻尼弹簧、速度衰减与取景。src/input.js：指针捕获与跟随。src/scroll.js：ScrollTrigger 钉住舞台，原生滚动是相机、转场、标题和刻度尺的共同进度源。
 - src/render.js、src/terrain.glsl 与 src/world.frag：双遍 WebGL。先用确定性噪声在离屏帧缓冲渲染山脊、冰海、沙丘、行者和三种天体，再以视差镜头、光谱、速度色散和 src/passage.glsl 的两个极坐标隧道合成。WebGL 首屏不上传照片。保留原有 WebP 供索引、手记、社交封面及无 WebGL 降级。连续滚动每次镜头推进不超过 0.035 幕，跨区和首尾选择在遮罩下重定位。
-- src/exhibits.js、src/phenomena.js 按视区调度十六个展区的实时画面，src/prints.js 绘制矢量场、航道和星图，src/alloy.frag 用距离场渲染液滴，src/sculpture.js 以同一组 63,360 个顶点在三种拓扑间映射，无 WebGL 时降采样至 12,288 个点。
+- src/routes.js、src/routes.css：五路哈希导航、记录历史、展厅翻页和方向遮罩。仅在 Journey 开启滚动钉住；展品换场先预绘来件，再裁切揭幕并收回上一件。src/selection.js 在作品内部按内容使用波形、百叶、光圈等遮罩；WebGL 展品保留自身的连续形变。
+- src/exhibits.js、src/phenomena.js 调度当前展品的实时画面，src/prints.js 绘制矢量场、航道和星图，src/alloy.frag 用距离场渲染液滴，src/sculpture.js 以同一组 63,360 个顶点在三种拓扑间映射，无 WebGL 时降采样至 12,288 个点。
 - src/atlas.js 与 src/orbits.frag：正常渲染仅输入算法生成的 256² 噪声查找表和姿态参数，不采样照片。src/instruments.js 绘制三种动态曲线及调谐地形。src/archive.js 保存原创虚构手记和观测参数，不是天文测量数据。
 - src/main.js：预加载、字幕、目录、遮罩、焦点与音效；src/audio.js 合成两层带通风噪。Mask / Clip Transition 为 370ms，滚动时长随用户手势，非手势跨幕推进给足镜头移动时间。系统减少动效时关闭镜头、色散、惯性、自定义光标及 CSS 位移动画，保留淡变。
 - [美术提示词](docs/artwork.md) · [技能和流程](docs/workflow.md)

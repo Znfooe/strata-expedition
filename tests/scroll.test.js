@@ -2,7 +2,8 @@ import {test,expect,vi} from 'vitest'
 import {createScroll} from '../src/scroll.js'
 
 const api = vi.hoisted(() => ({
-  create:vi.fn(()=>({start:0,end:1600})), config:vi.fn(), update:vi.fn(), kill:vi.fn(),
+  create:vi.fn(()=>({start:0,end:1600,enable:api.enable,disable:api.disable})), config:vi.fn(), update:vi.fn(), kill:vi.fn(),
+  enable:vi.fn(),disable:vi.fn(),
   to:vi.fn(()=>({kill:api.kill}))
 }))
 vi.mock('gsap',()=>({gsap:{ registerPlugin:vi.fn(),to:api.to }}))
@@ -39,14 +40,18 @@ test('scroll adapter keeps fractional stops and only animates requested navigati
   for(let n=0;n<90;n++)scroll.drive(.016)
   expect(scrollTo.mock.lastCall[1]).toBe(0)
   expect(scroll.end).toBe(1600)
-  scroll.approachAtlas()
+  window.dispatchEvent(new WheelEvent('wheel',{deltaY:9999,cancelable:true}))
   scroll.drive(.016)
   expect(scrollTo.mock.lastCall[1]).toBeGreaterThan(0)
-  vi.stubGlobal('scrollY',3100)
+  state.below=true
+  scroll.pin(false)
+  expect(api.disable).toHaveBeenCalledWith(true)
   window.dispatchEvent(new WheelEvent('wheel',{deltaY:70,cancelable:true}))
   const count=scrollTo.mock.calls.length
   scroll.drive(.016)
   expect(scrollTo).toHaveBeenCalledTimes(count)
+  scroll.pin(true)
+  expect(api.enable).toHaveBeenCalledWith(false,true)
   vi.unstubAllGlobals()
   state.reduced = true
   scroll.go(2,true)

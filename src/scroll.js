@@ -46,20 +46,16 @@ export function createScroll(stage, state) {
   }
 
   // Filter large wheel deltas before the pin can release. Let the browser
-  // own touch momentum, zoom, dialogs and the long-form document below.
+  // own touch momentum, zoom, dialogs and all other modules.
   function wheel(e) {
-    if (state.menu || state.reduced || e.ctrlKey || !e.deltaY || !e.cancelable) return
+    if (state.below || state.menu || state.reduced || e.ctrlKey || !e.deltaY || !e.cancelable) return
     const delta = e.deltaY * (e.deltaMode===1 ? 16 : e.deltaMode===2 ? innerHeight : 1)
-    if (scrollY >= trigger.end + innerHeight && scrollY+delta >= trigger.end + innerHeight) {
-      stop()
-      return
-    }
     e.preventDefault()
     const previous = goal
     stop()
     if (previous === null) y = scrollY
     const origin = previous !== null && (previous-y)*delta>0 ? previous : y
-    goal = clamp(origin+delta,0,document.documentElement.scrollHeight-innerHeight)
+    goal = clamp(origin+delta,0,trigger.end)
   }
   function drive(dt) {
     if (goal === null) return
@@ -73,10 +69,10 @@ export function createScroll(stage, state) {
   window.addEventListener('pointerdown',stop,{passive:true})
   window.addEventListener('touchstart',stop,{passive:true})
   window.addEventListener('resize',stop)
-  function approachAtlas() {
+  function pin(enabled) {
     stop()
-    y=scrollY
-    goal=trigger.end+stage.clientHeight
+    if(enabled)trigger.enable(false,true)
+    else trigger.disable(true)
   }
-  return { go, stop, set, drive, approachAtlas, get end() { return trigger.end } }
+  return { go, stop, set, drive, pin, get end() { return trigger.end } }
 }
