@@ -169,3 +169,18 @@ test('section clock only paints instruments when visible',()=>{
   feature.frame(520,.02)
   expect(ctx.stroke).toHaveBeenCalledTimes(78)
 })
+test('Index can prime both canvases behind its exit mask with input still locked',()=>{
+  const state={menu:true,reduced:false}
+  const feature=expedition(state,vi.fn(),{end:1600,stop:vi.fn()},()=>0)
+  get('notes').getBoundingClientRect=()=>({top:1000,bottom:1200})
+  get('receiver').getBoundingClientRect=()=>({top:1900,bottom:2700})
+  get('atlas').getBoundingClientRect=()=>({top:0,bottom:800})
+  feature.frame(150,.016)
+  expect(gl.drawArrays).not.toHaveBeenCalled()
+  feature.prepare()
+  expect(gl.drawArrays).toHaveBeenCalledOnce()
+  get('receiver').getBoundingClientRect=()=>({top:0,bottom:800})
+  feature.prepare()
+  expect(ctx.stroke).toHaveBeenCalledTimes(78)
+  expect(state.menu).toBe(true)
+})

@@ -50,7 +50,10 @@ export function createScroll(stage, state) {
   function wheel(e) {
     if (state.menu || state.reduced || e.ctrlKey || !e.deltaY || !e.cancelable) return
     const delta = e.deltaY * (e.deltaMode===1 ? 16 : e.deltaMode===2 ? innerHeight : 1)
-    if (scrollY >= trigger.end + innerHeight && scrollY+delta >= trigger.end + innerHeight) return
+    if (scrollY >= trigger.end + innerHeight && scrollY+delta >= trigger.end + innerHeight) {
+      stop()
+      return
+    }
     e.preventDefault()
     const previous = goal
     stop()
@@ -70,5 +73,10 @@ export function createScroll(stage, state) {
   window.addEventListener('pointerdown',stop,{passive:true})
   window.addEventListener('touchstart',stop,{passive:true})
   window.addEventListener('resize',stop)
-  return { go, stop, set, drive, get end() { return trigger.end } }
+  function approachAtlas() {
+    stop()
+    y=scrollY
+    goal=trigger.end+stage.clientHeight
+  }
+  return { go, stop, set, drive, approachAtlas, get end() { return trigger.end } }
 }

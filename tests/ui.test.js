@@ -29,8 +29,9 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   vi.stubGlobal('requestAnimationFrame',fn=>frames.push(fn))
   const animate = vi.fn(()=>({finished:Promise.resolve()}))
   HTMLElement.prototype.animate = animate
+  const started=performance.now()
   const frame = async (now=1000) => {
-    frames.splice(0).forEach(fn=>fn(now))
+    frames.splice(0).forEach(fn=>fn(started+now))
     await Promise.resolve()
     await Promise.resolve()
     await Promise.resolve()
@@ -85,6 +86,11 @@ test('controller wires the loading mask, dialog, key navigation, scrubber and so
   expect(get('reader').open).toBe(true)
   await get('return').onclick()
   expect(get('reader').open).toBe(false)
+  await get('open').onclick()
+  document.querySelector('#index [data-to="atlas"]').click()
+  await frame(4200)
+  await frame(4300)
+  expect(document.activeElement.id).toBe('atlas')
   await get('sound').onclick()
   expect(get('sound').getAttribute('aria-pressed')).toBe('true')
   await frame(4400)

@@ -39,6 +39,15 @@ test('scroll adapter keeps fractional stops and only animates requested navigati
   for(let n=0;n<90;n++)scroll.drive(.016)
   expect(scrollTo.mock.lastCall[1]).toBe(0)
   expect(scroll.end).toBe(1600)
+  scroll.approachAtlas()
+  scroll.drive(.016)
+  expect(scrollTo.mock.lastCall[1]).toBeGreaterThan(0)
+  vi.stubGlobal('scrollY',3100)
+  window.dispatchEvent(new WheelEvent('wheel',{deltaY:70,cancelable:true}))
+  const count=scrollTo.mock.calls.length
+  scroll.drive(.016)
+  expect(scrollTo).toHaveBeenCalledTimes(count)
+  vi.unstubAllGlobals()
   state.reduced = true
   scroll.go(2,true)
   expect(state.position).toBe(2)

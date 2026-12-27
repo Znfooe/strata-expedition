@@ -78,7 +78,7 @@ function paint(time) {
 
 let last = 0, lastDraw = -100
 function frame(now) {
-  const dt = Math.min(.08,(now-last)/1000)
+  const dt = Math.max(0,Math.min(.08,(now-last)/1000))
   last = now
   if(!state.menu) scroll.drive(dt)
   const inView=sections.frame(now,dt)
@@ -118,23 +118,28 @@ function place(id) {
     state.target=state.position=2
     changed=true
   }
-  sections.refresh()
+  sections.prepare()
 }
 
 async function visit(id) {
   if(busy) return
   if(menu.open) return closeMenu(id)
   if(state.menu) return
-  if(id==='stage' && !state.below) return navigate(0)
+  if(id==='stage' && !state.below) {
+    stage.focus({preventScroll:true})
+    return navigate(0)
+  }
   scroll.stop()
   if(id==='atlas' && active===2 && !state.below && !state.reduced) {
-    get(id).scrollIntoView({behavior:'smooth'})
+    scroll.approachAtlas()
+    get(id).focus({preventScroll:true})
     return
   }
   busy=true
   const curtain=getCurtain()
   await mask(curtain,true)
   place(id)
+  get(id).focus({preventScroll:true})
   await mask(curtain,false)
   curtain.removeAttribute('style')
   busy=false
@@ -180,7 +185,7 @@ async function closeMenu(index = null) {
   await mask(menu,false)
   menu.close()
   document.body.append(cursor)
-  get('open').focus({preventScroll:true})
+  get(typeof index==='string'?index:'open').focus({preventScroll:true})
   busy = state.menu = false
 }
 

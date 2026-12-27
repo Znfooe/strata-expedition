@@ -53,13 +53,13 @@ export function expedition(state,mask,scroll,active) {
     update=true
   }
   window.addEventListener('resize',refresh)
-  function frame(now,dt) {
+  function frame(now,dt,preparing=false) {
     if (update || prevY!==scrollY) layout()
     const {areas,scrollReveal}=regions
-    if (areas[1].visible && !state.menu) orbit(now,dt,scrollReveal)
+    if (areas[1].visible && (!state.menu || preparing)) orbit(now,dt,scrollReveal)
     book.frame(now,areas[2].visible)
     state.radio=null
-    if (areas[3].visible && !state.menu) {
+    if (areas[3].visible && (!state.menu || preparing)) {
       const f=radio.frequency
       state.radio={frequency:f,strength:signalAt(f).power}
       if (prevFreq!==f || (!state.reduced && now-lastDraw>48)) {
@@ -71,5 +71,11 @@ export function expedition(state,mask,scroll,active) {
     }
     return areas[0].visible || scrollY<=scroll.end
   }
-  return {frame,refresh}
+  function prepare() {
+    // scrollIntoView moves the DOM synchronously. Draw the new destination
+    // behind the fully closed shutter before the compositor can uncover it.
+    refresh()
+    frame(performance.now(),0,true)
+  }
+  return {frame,refresh,prepare}
 }

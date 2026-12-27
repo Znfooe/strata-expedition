@@ -28,7 +28,7 @@
 .routes button[aria-current]::after,.bodies button[aria-pressed=true]::after { height:2px; background:var(--signal); }
 #mast.scrolled { padding-block:max(1.7vh,env(safe-area-inset-top)) 1.7vh; background:var(--space); color:white; }
 #mast[data-region=notes] { color:var(--ink); background:#e8eaeb; }
-#stage { background:var(--space); }
+#stage { background:var(--space); outline:none; }
 #stage .world { transform-origin:72% 46%; transform:scale(calc(1 + var(--exit,0)*.35)); opacity:calc(1 - var(--exit,0)); }
 #stage nav { opacity:calc(1 - var(--exit,0)*2); }
 .chapter { top:40%; }
